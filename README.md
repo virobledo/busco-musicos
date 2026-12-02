@@ -111,7 +111,8 @@ Organización **por feature**, no por tipo de archivo:
 
 ```
 src/
-├── app/         # Solo routing y composición de páginas
+├── app/         # Solo routing y composición de páginas (carpetas en inglés;
+│                #   las URLs en castellano se mapean en next.config.ts)
 ├── features/    # Un módulo por dominio (posts, auth): queries, actions,
 │                #   schemas y componentes propios
 ├── components/  # UI compartida (ui/, layout/, icons/)

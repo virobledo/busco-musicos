@@ -37,7 +37,9 @@ Dos reglas, según quién lo lee:
 - **Todo lo visible en castellano rioplatense** (voseo: "Probá", "Elegí"): textos
   de la UI, mensajes de error, metadata, **URLs** (`/avisos/nuevo`, `/mis-avisos`,
   `/registro`, `/auth/confirmar`) y sus search params (`?tipo=`, `?genero=`,
-  `?publicado=1`).
+  `?publicado=1`). Las **carpetas** de rutas en `src/app/` sí van en inglés
+  (`posts/new`, `posts/[id]/edit`, `my-posts`, `(auth)/signup`, `auth/confirm`):
+  ver "URLs públicas vs. carpetas" abajo.
 - **El schema de la DB sigue en castellano** y no se renombra desde el código:
   tabla `avisos`, columnas (`titulo`, `estado`, `genero_musical`…), valores de
   enums (`activo`, `busco_musico`…) y el bucket `avisos-imagenes`. Por eso las
@@ -56,6 +58,13 @@ Dos reglas, según quién lo lee:
 - **`params` y `searchParams` son `Promise`** y hay que `await`earlos. El patrón de
   la home: la page es sincrónica, pasa la promesa a un componente async y lo envuelve
   en `<Suspense>` para que el shell se streamee (`src/app/page.tsx:110`).
+- **URLs públicas vs. carpetas.** Las carpetas de `src/app/` están en inglés pero
+  las URLs que ve el usuario están en castellano. El mapeo vive en `ROUTES` de
+  `next.config.ts`: `rewrites` sirve `/avisos/nuevo` desde `posts/new/`, y
+  `redirects` manda `/posts/new` a `/avisos/nuevo` (una sola URL pública por
+  página). En `<Link>`, `redirect()`, `redirectTo` y `PRIVATE_ROUTES` usá siempre
+  la **URL en castellano**; el proxy corre antes de los rewrites y ve esa URL.
+  Ruta nueva = carpeta en inglés + entrada en `ROUTES`.
 - Antes de escribir código de framework, leé el doc correspondiente en
   `node_modules/next/dist/docs/01-app/` (está el App Router completo, incluido
   `01-getting-started/16-proxy.md`).
@@ -103,7 +112,8 @@ el servidor de Auth en vez de confiar en la cookie.
 
 La autorización vive en Postgres, no en el código. El código agrega chequeos
 redundantes; si algo se escapa, la base lo frena igual. Tres capas para las rutas
-privadas (`/avisos/nuevo`, `/mis-avisos`, `/avisos/[id]/editar`):
+privadas (URLs `/avisos/nuevo`, `/mis-avisos`, `/avisos/[id]/editar`; carpetas
+`posts/new`, `my-posts`, `posts/[id]/edit`):
 
 1. `src/lib/supabase/middleware.ts` (`PRIVATE_ROUTES`) redirige al login con `?redirectTo=`.
 2. `requireUser(redirectTo)` de `features/auth/queries.ts` vuelve a chequear en la página o action.
@@ -119,8 +129,10 @@ Al tocar esto, mantené las tres alineadas. Reglas que importan:
 - El `id` a editar llega por `.bind()` desde el componente, **no** por el `FormData`,
   para que no se pueda reapuntar el update manipulando el HTML.
 - Un trigger impide cambiar `user_id` y `created_at` en un `UPDATE`.
-- Después de escribir, `revalidatePath` sobre `/`, `/mis-avisos` y `/avisos/[id]`
-  (helper `revalidatePosts`). Las actions de auth hacen `revalidatePath("/", "layout")`
+- Después de escribir, `revalidatePath` sobre `/`, `/my-posts` y `/posts/[id]`
+  (helper `revalidatePosts`). Ojo: con rewrites, `revalidatePath` recibe la ruta
+  **interna** (carpeta en inglés), no la URL pública; con `/mis-avisos` no
+  invalidaría nada. Las actions de auth hacen `revalidatePath("/", "layout")`
   porque cambia el header.
 
 ### Imágenes: del navegador directo a Storage
@@ -171,6 +183,9 @@ Si cambiás el schema, actualizalo (o regeneralo:
 
 ## Gotchas
 
+- **Una página no se actualiza después de guardar.** `revalidatePath` recibió la URL
+  pública (`/mis-avisos`) en vez de la ruta interna (`/my-posts`). Ver `ROUTES` en
+  `next.config.ts`.
 - **`"url" parameter is not allowed` en una imagen que sí se subió.** `next.config.ts`
   deriva `images.remotePatterns` de `NEXT_PUBLIC_SUPABASE_URL`, pero se evalúa una
   sola vez al arrancar: Next recarga `.env.local` en caliente y **no** vuelve a correr

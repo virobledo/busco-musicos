@@ -14,6 +14,9 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
  *
  * It has to be declared in Authentication → URL Configuration → Redirect URLs:
  *   http://localhost:3000/auth/confirmar
+ *
+ * The public URL is `/auth/confirmar`; `next.config.ts` rewrites it to this
+ * route (`/auth/confirm`).
  */
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;

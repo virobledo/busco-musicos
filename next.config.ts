@@ -33,7 +33,39 @@ function supabaseImagePattern() {
   }
 }
 
+/**
+ * Route folders in `src/app/` are named in English, but the public URLs stay in
+ * Spanish. Each entry maps a public (Spanish) URL to its internal (English)
+ * route. Specific paths go before the dynamic `:id` ones.
+ *
+ * - `rewrites`: the Spanish URL serves the English route, without changing the
+ *   address bar.
+ * - `redirects`: the English path sends you to the Spanish URL, so each page
+ *   has a single public URL. No loop: redirects only see the incoming URL, and
+ *   a rewrite's destination doesn't go through them again.
+ *
+ * Gotcha: `revalidatePath` needs the internal path (`/posts/...`), not the URL.
+ */
+const ROUTES: { url: string; route: string }[] = [
+  { url: "/avisos/nuevo", route: "/posts/new" },
+  { url: "/avisos/:id/editar", route: "/posts/:id/edit" },
+  { url: "/avisos/:id", route: "/posts/:id" },
+  { url: "/mis-avisos", route: "/my-posts" },
+  { url: "/registro", route: "/signup" },
+  { url: "/auth/confirmar", route: "/auth/confirm" },
+];
+
 const nextConfig: NextConfig = {
+  async rewrites() {
+    return ROUTES.map(({ url, route }) => ({ source: url, destination: route }));
+  },
+  async redirects() {
+    return ROUTES.map(({ url, route }) => ({
+      source: route,
+      destination: url,
+      permanent: false,
+    }));
+  },
   images: {
     remotePatterns: supabaseImagePattern(),
     localPatterns: [

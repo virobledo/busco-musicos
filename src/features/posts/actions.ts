@@ -18,11 +18,16 @@ import {
 import type { PostFormState, SimpleActionState } from "./state";
 import { requireUser } from "../auth/queries";
 
-/** Invalidates the views that show posts. */
+/**
+ * Invalidates the views that show posts.
+ * Uses the internal route paths (`/my-posts`, `/posts/:id`), not the public
+ * Spanish URLs: with rewrites, `revalidatePath` needs the destination path
+ * (see `next.config.ts`).
+ */
 function revalidatePosts(id?: string) {
   revalidatePath("/");
-  revalidatePath("/mis-avisos");
-  if (id) revalidatePath(`/avisos/${id}`);
+  revalidatePath("/my-posts");
+  if (id) revalidatePath(`/posts/${id}`);
 }
 
 /**
