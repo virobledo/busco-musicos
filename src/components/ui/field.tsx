@@ -17,16 +17,16 @@ function controlClasses(invalid: boolean | undefined, className?: string) {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Wrapper: label + ayuda + error                                             */
+/* Wrapper: label + hint + error                                              */
 /* -------------------------------------------------------------------------- */
 
 type FieldProps = {
-  /** Debe coincidir con el `id` del control que envuelve. */
+  /** Must match the `id` of the control it wraps. */
   htmlFor: string;
   label: string;
   hint?: ReactNode;
   error?: string;
-  opcional?: boolean;
+  optional?: boolean;
   className?: string;
   children: ReactNode;
 };
@@ -36,7 +36,7 @@ export function Field({
   label,
   hint,
   error,
-  opcional,
+  optional,
   className,
   children,
 }: FieldProps) {
@@ -49,7 +49,7 @@ export function Field({
         >
           {label}
         </label>
-        {opcional ? (
+        {optional ? (
           <span className="text-xs text-ink-soft">Opcional</span>
         ) : null}
       </div>
@@ -74,7 +74,7 @@ export function Field({
 }
 
 /* -------------------------------------------------------------------------- */
-/* Controles                                                                  */
+/* Controls                                                                   */
 /* -------------------------------------------------------------------------- */
 
 export function Input({

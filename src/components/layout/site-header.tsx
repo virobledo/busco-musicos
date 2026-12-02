@@ -27,7 +27,7 @@ export function SiteHeader() {
           </span>
         </Link>
 
-        {/* La sesión se lee por request; el Suspense evita bloquear el header. */}
+        {/* The session is read per request; Suspense keeps it from blocking the header. */}
         <Suspense fallback={<UserMenuFallback />}>
           <UserMenu />
         </Suspense>

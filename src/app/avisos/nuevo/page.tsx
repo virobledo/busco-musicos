@@ -4,8 +4,8 @@ import type { Metadata } from "next";
 import { ArrowLeft } from "lucide-react";
 
 import { Container } from "@/components/layout/container";
-import { AvisoForm } from "@/features/avisos/components/aviso-form";
-import { requerirUsuario } from "@/features/auth/queries";
+import { PostForm } from "@/features/posts/components/post-form";
+import { requireUser } from "@/features/auth/queries";
 
 export const metadata: Metadata = {
   title: "Publicar un aviso",
@@ -13,9 +13,9 @@ export const metadata: Metadata = {
     "Publicá que buscás músico o que te ofrecés para tocar. Es gratis y sale en dos minutos.",
 };
 
-export default async function NuevoAvisoPage() {
-  // Segunda barrera: el middleware ya redirige, pero la página no depende de él.
-  const user = await requerirUsuario("/avisos/nuevo");
+export default async function NewPostPage() {
+  // Second barrier: the proxy already redirects, but the page doesn't depend on it.
+  const user = await requireUser("/avisos/nuevo");
 
   return (
     <Container className="py-8 sm:py-12">
@@ -38,7 +38,7 @@ export default async function NuevoAvisoPage() {
       </header>
 
       <div className="mt-10 max-w-4xl">
-        <AvisoForm userId={user.id} emailUsuario={user.email} />
+        <PostForm userId={user.id} userEmail={user.email} />
       </div>
     </Container>
   );

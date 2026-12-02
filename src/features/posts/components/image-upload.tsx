@@ -8,80 +8,80 @@ import { ImagePlus, LoaderCircle, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-import { IMAGEN_ACCEPT, IMAGEN_MAX_BYTES } from "../constants";
-import { validarImagen } from "../imagen";
-import { borrarImagenAviso, subirImagenAviso } from "../storage";
+import { IMAGE_ACCEPT, IMAGE_MAX_BYTES } from "../constants";
+import { validateImage } from "../image";
+import { deletePostImage, uploadPostImage } from "../storage";
 
 type Props = {
-  /** Necesario para armar la ruta `<user_id>/…` que exige el RLS del bucket. */
+  /** Needed to build the `<user_id>/…` path the bucket's RLS requires. */
   userId: string;
-  /** URL ya guardada, cuando se está editando un aviso. */
+  /** Already-saved URL, when editing a post. */
   defaultValue?: string | null;
   error?: string;
 };
 
 /**
- * Subida de la portada. El archivo va directo del navegador a Storage y en el
- * formulario queda solo la URL, en un input oculto llamado `imagen_url`.
+ * Cover upload. The file goes straight from the browser to Storage and the
+ * form only keeps the URL, in a hidden input named `imagen_url`.
  */
-export function ImagenUpload({ userId, defaultValue, error }: Props) {
+export function ImageUpload({ userId, defaultValue, error }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [url, setUrl] = useState(defaultValue ?? "");
-  const [subiendo, setSubiendo] = useState(false);
-  const [errorLocal, setErrorLocal] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [localError, setLocalError] = useState<string | null>(null);
 
   /**
-   * URLs subidas en esta misma sesión del formulario. Solo estas se borran al
-   * reemplazar o quitar: la imagen original se limpia del lado del servidor
-   * recién cuando el guardado sale bien.
+   * URLs uploaded during this form session. Only these get deleted when
+   * replacing or removing: the original image is cleaned up on the server
+   * only once saving succeeds.
    */
-  const subidasEnSesion = useRef<Set<string>>(new Set());
+  const sessionUploads = useRef<Set<string>>(new Set());
 
-  async function limpiarSiEsHuerfana(anterior: string) {
-    if (anterior && subidasEnSesion.current.has(anterior)) {
-      subidasEnSesion.current.delete(anterior);
-      await borrarImagenAviso(anterior);
+  async function cleanUpIfOrphan(previous: string) {
+    if (previous && sessionUploads.current.has(previous)) {
+      sessionUploads.current.delete(previous);
+      await deletePostImage(previous);
     }
   }
 
-  async function onSeleccionar(event: ChangeEvent<HTMLInputElement>) {
+  async function onSelect(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
-    // Se resetea el input para que volver a elegir el mismo archivo dispare el change.
+    // Reset the input so picking the same file again fires the change event.
     event.target.value = "";
     if (!file) return;
 
-    const validacion = validarImagen(file);
-    if (!validacion.ok) {
-      setErrorLocal(validacion.error);
+    const validation = validateImage(file);
+    if (!validation.ok) {
+      setLocalError(validation.error);
       return;
     }
 
-    setErrorLocal(null);
-    setSubiendo(true);
+    setLocalError(null);
+    setUploading(true);
 
     try {
-      const anterior = url;
-      const { publicUrl } = await subirImagenAviso(file, userId);
-      subidasEnSesion.current.add(publicUrl);
+      const previous = url;
+      const { publicUrl } = await uploadPostImage(file, userId);
+      sessionUploads.current.add(publicUrl);
       setUrl(publicUrl);
-      await limpiarSiEsHuerfana(anterior);
+      await cleanUpIfOrphan(previous);
     } catch (e) {
-      setErrorLocal(
+      setLocalError(
         e instanceof Error ? e.message : "No pudimos subir la imagen.",
       );
     } finally {
-      setSubiendo(false);
+      setUploading(false);
     }
   }
 
-  async function onQuitar() {
-    const anterior = url;
+  async function onRemove() {
+    const previous = url;
     setUrl("");
-    setErrorLocal(null);
-    await limpiarSiEsHuerfana(anterior);
+    setLocalError(null);
+    await cleanUpIfOrphan(previous);
   }
 
-  const mensaje = errorLocal ?? error;
+  const message = localError ?? error;
 
   return (
     <div className="space-y-2">
@@ -90,14 +90,14 @@ export function ImagenUpload({ userId, defaultValue, error }: Props) {
         <span className="text-xs text-ink-soft">Opcional</span>
       </div>
 
-      {/* La Server Action solo ve esto: la URL ya subida. */}
+      {/* The Server Action only sees this: the already-uploaded URL. */}
       <input type="hidden" name="imagen_url" value={url} />
 
       <input
         ref={inputRef}
         type="file"
-        accept={IMAGEN_ACCEPT}
-        onChange={onSeleccionar}
+        accept={IMAGE_ACCEPT}
+        onChange={onSelect}
         className="sr-only"
         aria-label="Elegir imagen de portada"
       />
@@ -112,7 +112,7 @@ export function ImagenUpload({ userId, defaultValue, error }: Props) {
               sizes="(min-width: 768px) 640px, 100vw"
               className="object-cover"
             />
-            {subiendo ? (
+            {uploading ? (
               <div className="absolute inset-0 grid place-items-center bg-ink/40 backdrop-blur-sm">
                 <LoaderCircle
                   aria-hidden="true"
@@ -123,19 +123,19 @@ export function ImagenUpload({ userId, defaultValue, error }: Props) {
           </div>
           <div className="flex items-center gap-2 border-t border-line p-3">
             <Button
-              variant="contorno"
+              variant="outline"
               size="sm"
-              disabled={subiendo}
+              disabled={uploading}
               onClick={() => inputRef.current?.click()}
             >
               <ImagePlus aria-hidden="true" className="size-4" />
               Cambiar
             </Button>
             <Button
-              variant="peligro"
+              variant="danger"
               size="sm"
-              disabled={subiendo}
-              onClick={onQuitar}
+              disabled={uploading}
+              onClick={onRemove}
             >
               <Trash2 aria-hidden="true" className="size-4" />
               Quitar
@@ -146,15 +146,15 @@ export function ImagenUpload({ userId, defaultValue, error }: Props) {
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          disabled={subiendo}
+          disabled={uploading}
           className={cn(
             "flex w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed",
             "bg-card px-6 py-10 text-center transition-colors duration-150",
             "hover:border-ink/25 hover:bg-surface disabled:opacity-60",
-            mensaje ? "border-danger" : "border-line",
+            message ? "border-danger" : "border-line",
           )}
         >
-          {subiendo ? (
+          {uploading ? (
             <LoaderCircle
               aria-hidden="true"
               className="size-5 animate-spin text-ink-soft"
@@ -167,17 +167,17 @@ export function ImagenUpload({ userId, defaultValue, error }: Props) {
             />
           )}
           <span className="text-sm font-medium text-ink">
-            {subiendo ? "Subiendo…" : "Subir una imagen"}
+            {uploading ? "Subiendo…" : "Subir una imagen"}
           </span>
           <span className="text-xs text-ink-soft">
-            JPG, PNG o WebP · hasta {IMAGEN_MAX_BYTES / (1024 * 1024)} MB
+            JPG, PNG o WebP · hasta {IMAGE_MAX_BYTES / (1024 * 1024)} MB
           </span>
         </button>
       )}
 
-      {mensaje ? (
+      {message ? (
         <p role="alert" className="text-xs font-medium text-danger">
-          {mensaje}
+          {message}
         </p>
       ) : null}
     </div>

@@ -5,16 +5,16 @@ import { cn } from "@/lib/utils";
 
 type EmptyStateProps = {
   icon: LucideIcon;
-  titulo: string;
-  descripcion: string;
+  title: string;
+  description: string;
   children?: ReactNode;
   className?: string;
 };
 
 export function EmptyState({
   icon: Icon,
-  titulo,
-  descripcion,
+  title,
+  description,
   children,
   className,
 }: EmptyStateProps) {
@@ -29,8 +29,8 @@ export function EmptyState({
       <div className="flex size-12 items-center justify-center rounded-full bg-surface">
         <Icon aria-hidden="true" className="size-5 text-ink-soft" strokeWidth={1.5} />
       </div>
-      <h3 className="mt-4 text-base font-semibold text-ink">{titulo}</h3>
-      <p className="mt-1.5 max-w-sm text-sm text-ink-soft">{descripcion}</p>
+      <h3 className="mt-4 text-base font-semibold text-ink">{title}</h3>
+      <p className="mt-1.5 max-w-sm text-sm text-ink-soft">{description}</p>
       {children ? <div className="mt-6">{children}</div> : null}
     </div>
   );

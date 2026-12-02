@@ -8,48 +8,52 @@ import { LoaderCircle, Search, X } from "lucide-react";
 import { Input, Select } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
 
-import { GENEROS_MUSICALES, INSTRUMENTOS, TIPOS_AVISO } from "../constants";
-import type { FiltrosAvisos } from "../types";
+import { INSTRUMENTS, MUSIC_GENRES, POST_TYPES } from "../constants";
+import type { PostFilters as PostFiltersValues } from "../types";
 
 type Props = {
-  /** Valores actuales, ya normalizados por el servidor. */
-  valores: FiltrosAvisos;
-  /** Ubicaciones que ya existen en avisos activos, para el datalist. */
-  ubicaciones: string[];
-  /** Cantidad de resultados, para mostrarla junto a los filtros. */
+  /** Current values, already normalized by the server. */
+  values: PostFiltersValues;
+  /** Locations already present in active posts, for the datalist. */
+  locations: string[];
+  /** Result count, shown next to the filters. */
   total: number;
 };
 
 const DEBOUNCE_MS = 350;
 
-export function AvisosFiltros({ valores, total }: Props) {
+/**
+ * Public listing filters. The input `name`s are the search param keys, which
+ * stay in Spanish because they are visible in the URL (`?tipo=`, `?genero=`…).
+ */
+export function PostFilters({ values, total }: Props) {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const [isPending, startTransition] = useTransition();
-  const [busqueda, setBusqueda] = useState(valores.q ?? "");
+  const [search, setSearch] = useState(values.q ?? "");
 
-  const [qSincronizado, setQSincronizado] = useState(valores.q ?? "");
-  if (qSincronizado !== (valores.q ?? "")) {
-    setQSincronizado(valores.q ?? "");
-    setBusqueda(valores.q ?? "");
+  const [syncedQ, setSyncedQ] = useState(values.q ?? "");
+  if (syncedQ !== (values.q ?? "")) {
+    setSyncedQ(values.q ?? "");
+    setSearch(values.q ?? "");
   }
 
-  const hayFiltros = Boolean(
-    valores.tipo ||
-      valores.instrumento ||
-      valores.genero ||
-      valores.ubicacion ||
-      valores.q,
+  const hasFilters = Boolean(
+    values.type ||
+      values.instrument ||
+      values.genre ||
+      values.location ||
+      values.q,
   );
 
-  /** Arma la URL solo con los campos que tienen valor y navega. */
-  function aplicar(form: HTMLFormElement | null) {
+  /** Builds the URL with only the fields that have a value, and navigates. */
+  function apply(form: HTMLFormElement | null) {
     if (!form) return;
 
     const params = new URLSearchParams();
-    for (const [campo, valor] of new FormData(form).entries()) {
-      const limpio = String(valor).trim();
-      if (limpio) params.set(campo, limpio);
+    for (const [field, value] of new FormData(form).entries()) {
+      const clean = String(value).trim();
+      if (clean) params.set(field, clean);
     }
 
     const query = params.toString();
@@ -58,14 +62,14 @@ export function AvisosFiltros({ valores, total }: Props) {
     });
   }
 
-  // El texto libre se aplica con debounce para no navegar en cada tecla.
+  // Free text is applied with a debounce so we don't navigate on every keystroke.
   useEffect(() => {
-    if (busqueda === (valores.q ?? "")) return;
+    if (search === (values.q ?? "")) return;
 
-    const id = setTimeout(() => aplicar(formRef.current), DEBOUNCE_MS);
+    const id = setTimeout(() => apply(formRef.current), DEBOUNCE_MS);
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [busqueda]);
+  }, [search]);
 
   return (
     <form
@@ -74,36 +78,36 @@ export function AvisosFiltros({ valores, total }: Props) {
       method="get"
       onSubmit={(event) => {
         event.preventDefault();
-        aplicar(event.currentTarget);
+        apply(event.currentTarget);
       }}
       className="rounded-xl border border-line bg-card p-4 shadow-card sm:p-5"
     >
-      {/* --- Tipo: grupo de pills --- */}
+      {/* --- Type: pill group --- */}
       <fieldset>
         <legend className="sr-only">Tipo de aviso</legend>
         <div className="flex flex-wrap gap-2">
-          <TipoOpcion
+          <TypeOption
             label="Todos"
             value=""
-            checked={!valores.tipo}
-            onChange={() => aplicar(formRef.current)}
+            checked={!values.type}
+            onChange={() => apply(formRef.current)}
             disabled={isPending}
           />
-          {TIPOS_AVISO.map((tipo) => (
-            <TipoOpcion
-              key={tipo.value}
-              label={tipo.label}
-              value={tipo.value}
-              tone={tipo.tone}
-              checked={valores.tipo === tipo.value}
-              onChange={() => aplicar(formRef.current)}
+          {POST_TYPES.map((type) => (
+            <TypeOption
+              key={type.value}
+              label={type.label}
+              value={type.value}
+              tone={type.tone}
+              checked={values.type === type.value}
+              onChange={() => apply(formRef.current)}
               disabled={isPending}
             />
           ))}
         </div>
       </fieldset>
 
-      {/* --- Resto de los filtros --- */}
+      {/* --- Remaining filters --- */}
       <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="relative lg:col-span-2">
           <Search
@@ -114,8 +118,8 @@ export function AvisosFiltros({ valores, total }: Props) {
           <Input
             name="q"
             type="search"
-            value={busqueda}
-            onChange={(event) => setBusqueda(event.target.value)}
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
             placeholder="Buscar por título o descripción…"
             aria-label="Buscar avisos"
             className="pl-10"
@@ -124,57 +128,57 @@ export function AvisosFiltros({ valores, total }: Props) {
 
         <Select
           name="instrumento"
-          defaultValue={valores.instrumento ?? ""}
+          defaultValue={values.instrument ?? ""}
           aria-label="Filtrar por instrumento"
-          onChange={() => aplicar(formRef.current)}
+          onChange={() => apply(formRef.current)}
         >
           <option value="">Todos los instrumentos</option>
-          {INSTRUMENTOS.map((instrumento) => (
-            <option key={instrumento} value={instrumento}>
-              {instrumento}
+          {INSTRUMENTS.map((instrument) => (
+            <option key={instrument} value={instrument}>
+              {instrument}
             </option>
           ))}
-          {/* Si el filtro viene de un aviso con instrumento libre, lo agregamos. */}
-          {valores.instrumento &&
-          !INSTRUMENTOS.some(
-            (i) => i.toLowerCase() === valores.instrumento?.toLowerCase(),
+          {/* If the filter comes from a post with a free-text instrument, add it. */}
+          {values.instrument &&
+          !INSTRUMENTS.some(
+            (i) => i.toLowerCase() === values.instrument?.toLowerCase(),
           ) ? (
-            <option value={valores.instrumento}>{valores.instrumento}</option>
+            <option value={values.instrument}>{values.instrument}</option>
           ) : null}
         </Select>
 
         <Select
           name="genero"
-          defaultValue={valores.genero ?? ""}
+          defaultValue={values.genre ?? ""}
           aria-label="Filtrar por género musical"
-          onChange={() => aplicar(formRef.current)}
+          onChange={() => apply(formRef.current)}
         >
           <option value="">Todos los géneros</option>
-          {GENEROS_MUSICALES.map((genero) => (
-            <option key={genero} value={genero}>
-              {genero}
+          {MUSIC_GENRES.map((genre) => (
+            <option key={genre} value={genre}>
+              {genre}
             </option>
           ))}
-          {valores.genero &&
-          !GENEROS_MUSICALES.some(
-            (g) => g.toLowerCase() === valores.genero?.toLowerCase(),
+          {values.genre &&
+          !MUSIC_GENRES.some(
+            (g) => g.toLowerCase() === values.genre?.toLowerCase(),
           ) ? (
-            <option value={valores.genero}>{valores.genero}</option>
+            <option value={values.genre}>{values.genre}</option>
           ) : null}
         </Select>
 
         <div className="sm:col-span-2 lg:col-span-4">
           <Input
             name="ubicacion"
-            defaultValue={valores.ubicacion ?? ""}
+            defaultValue={values.location ?? ""}
             placeholder="Ciudad o zona (ej: Rosario, Zona Oeste…)"
             aria-label="Filtrar por ubicación"
-            onBlur={() => aplicar(formRef.current)}
+            onBlur={() => apply(formRef.current)}
           />
         </div>
       </div>
 
-      {/* --- Pie: contador + limpiar + submit para no-JS --- */}
+      {/* --- Footer: counter + clear + submit for no-JS --- */}
       <div className="mt-4 flex items-center justify-between gap-4 border-t border-line pt-4">
         <p className="flex items-center gap-2 text-sm text-ink-soft">
           {isPending ? (
@@ -186,7 +190,7 @@ export function AvisosFiltros({ valores, total }: Props) {
         </p>
 
         <div className="flex items-center gap-3">
-          {hayFiltros ? (
+          {hasFilters ? (
             <button
               type="button"
               onClick={() =>
@@ -199,7 +203,7 @@ export function AvisosFiltros({ valores, total }: Props) {
             </button>
           ) : null}
 
-          {/* Visible solo sin JS: los cambios ya se aplican al vuelo. */}
+          {/* Visible only without JS: changes are already applied on the fly. */}
           <noscript>
             <button
               type="submit"
@@ -216,7 +220,7 @@ export function AvisosFiltros({ valores, total }: Props) {
 
 /* -------------------------------------------------------------------------- */
 
-function TipoOpcion({
+function TypeOption({
   label,
   value,
   tone,
@@ -231,7 +235,7 @@ function TipoOpcion({
   onChange: () => void;
   disabled?: boolean;
 }) {
-  const activo =
+  const active =
     tone === "busco"
       ? "border-busco bg-busco-soft text-busco"
       : tone === "ofrezco"
@@ -245,7 +249,7 @@ function TipoOpcion({
         "transition-colors duration-150 select-none",
         "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink",
         checked
-          ? activo
+          ? active
           : "border-line bg-card text-ink-soft hover:border-ink/20 hover:text-ink",
       )}
     >

@@ -13,7 +13,7 @@ export default function Error({
   reset: () => void;
 }) {
   useEffect(() => {
-    // En producción conviene mandarlo a un servicio de errores.
+    // In production, send this to an error-reporting service.
     console.error(error);
   }, [error]);
 

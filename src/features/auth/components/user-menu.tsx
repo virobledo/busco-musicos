@@ -4,28 +4,28 @@ import { LayoutList, LogOut, Plus } from "lucide-react";
 
 import { Button, buttonStyles } from "@/components/ui/button";
 
-import { cerrarSesion } from "../actions";
-import { getUsuarioActual } from "../queries";
+import { signOut } from "../actions";
+import { getCurrentUser } from "../queries";
 
 /**
- * Bloque de acciones del header. Server Component: lee la sesión y decide qué
- * mostrar, sin enviar nada de auth al cliente.
+ * Header actions block. Server Component: reads the session and decides what
+ * to show, without sending anything auth-related to the client.
  */
 export async function UserMenu() {
-  const user = await getUsuarioActual();
+  const user = await getCurrentUser();
 
   if (!user) {
     return (
       <div className="flex items-center gap-2">
         <Link
           href="/login"
-          className={buttonStyles({ variant: "fantasma", size: "sm" })}
+          className={buttonStyles({ variant: "ghost", size: "sm" })}
         >
           Iniciar sesión
         </Link>
         <Link
           href="/avisos/nuevo"
-          className={buttonStyles({ variant: "primario", size: "sm" })}
+          className={buttonStyles({ variant: "primary", size: "sm" })}
         >
           <Plus aria-hidden="true" className="size-4" />
           Publicar aviso
@@ -38,7 +38,7 @@ export async function UserMenu() {
     <div className="flex items-center gap-2">
       <Link
         href="/mis-avisos"
-        className={buttonStyles({ variant: "fantasma", size: "sm" })}
+        className={buttonStyles({ variant: "ghost", size: "sm" })}
       >
         <LayoutList aria-hidden="true" className="size-4" />
         <span className="hidden sm:inline">Mis avisos</span>
@@ -46,17 +46,17 @@ export async function UserMenu() {
 
       <Link
         href="/avisos/nuevo"
-        className={buttonStyles({ variant: "primario", size: "sm" })}
+        className={buttonStyles({ variant: "primary", size: "sm" })}
       >
         <Plus aria-hidden="true" className="size-4" />
         <span className="hidden sm:inline">Publicar aviso</span>
         <span className="sm:hidden">Publicar</span>
       </Link>
 
-      <form action={cerrarSesion}>
+      <form action={signOut}>
         <Button
           type="submit"
-          variant="contorno"
+          variant="outline"
           size="sm"
           title={`Cerrar sesión (${user.email})`}
           aria-label={`Cerrar sesión de ${user.email}`}

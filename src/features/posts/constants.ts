@@ -1,72 +1,72 @@
 import type { BadgeTone } from "@/components/ui/badge";
-import type { AvisoEstado, AvisoTipo } from "@/types/database";
+import type { PostStatus, PostType } from "@/types/database";
 
 /* -------------------------------------------------------------------------- */
-/* Tipo de aviso                                                              */
+/* Post type                                                                  */
 /* -------------------------------------------------------------------------- */
 
-export const TIPOS_AVISO = [
+export const POST_TYPES = [
   {
     value: "busco_musico",
     label: "Busco músico",
-    descripcion: "Soy una banda o proyecto y necesito sumar a alguien.",
+    description: "Soy una banda o proyecto y necesito sumar a alguien.",
     tone: "busco",
   },
   {
     value: "me_ofrezco",
     label: "Me ofrezco",
-    descripcion: "Soy músico y quiero sumarme a un proyecto.",
+    description: "Soy músico y quiero sumarme a un proyecto.",
     tone: "ofrezco",
   },
 ] as const satisfies ReadonlyArray<{
-  value: AvisoTipo;
+  value: PostType;
   label: string;
-  descripcion: string;
+  description: string;
   tone: BadgeTone;
 }>;
 
-export const TIPO_AVISO_LABEL: Record<AvisoTipo, string> = {
+export const POST_TYPE_LABEL: Record<PostType, string> = {
   busco_musico: "Busco músico",
   me_ofrezco: "Me ofrezco",
 };
 
-export const TIPO_AVISO_TONE: Record<AvisoTipo, BadgeTone> = {
+export const POST_TYPE_TONE: Record<PostType, BadgeTone> = {
   busco_musico: "busco",
   me_ofrezco: "ofrezco",
 };
 
 /* -------------------------------------------------------------------------- */
-/* Estado                                                                     */
+/* Status                                                                     */
 /* -------------------------------------------------------------------------- */
 
-export const ESTADO_AVISO_LABEL: Record<AvisoEstado, string> = {
+export const POST_STATUS_LABEL: Record<PostStatus, string> = {
   activo: "Activo",
   pausado: "Pausado",
   cerrado: "Cerrado",
 };
 
-export const ESTADO_AVISO_TONE: Record<AvisoEstado, BadgeTone> = {
+export const POST_STATUS_TONE: Record<PostStatus, BadgeTone> = {
   activo: "busco",
-  pausado: "silencioso",
-  cerrado: "peligro",
+  pausado: "muted",
+  cerrado: "danger",
 };
 
-export const ESTADO_AVISO_AYUDA: Record<AvisoEstado, string> = {
+export const POST_STATUS_HELP: Record<PostStatus, string> = {
   activo: "Visible en el listado público.",
   pausado: "Oculto del listado. Solo lo ves vos.",
   cerrado: "Archivado. Ya no recibe contactos.",
 };
 
 /* -------------------------------------------------------------------------- */
-/* Taxonomías                                                                 */
+/* Taxonomies                                                                 */
 /*                                                                            */
-/* Son sugerencias, no una restricción: en la base `instrumento` y            */
-/* `genero_musical` son `text` libre y el formulario usa <datalist>, así que   */
-/* alguien puede cargar "theremin" sin que esté en esta lista.                */
-/* Si más adelante se quiere una taxonomía estricta, pasan a tablas propias.  */
+/* These are suggestions, not a constraint: in the database `instrumento` and */
+/* `genero_musical` are free `text` and the form uses <datalist>, so someone  */
+/* can enter "theremin" even if it isn't on this list.                        */
+/* If a strict taxonomy is needed later, these move to their own tables.      */
 /* -------------------------------------------------------------------------- */
 
-export const INSTRUMENTOS = [
+export const INSTRUMENTS = [
   "Voz",
   "Guitarra",
   "Guitarra criolla",
@@ -93,7 +93,7 @@ export const INSTRUMENTOS = [
   "Técnico de sonido",
 ] as const;
 
-export const GENEROS_MUSICALES = [
+export const MUSIC_GENRES = [
   "Rock",
   "Pop",
   "Indie",
@@ -123,31 +123,31 @@ export const GENEROS_MUSICALES = [
   "Covers / Fiestas",
 ] as const;
 
-/** Cantidad máxima de avisos que devuelve el listado público. */
-export const AVISOS_POR_PAGINA = 24;
+/** Maximum number of posts the public listing returns. */
+export const POSTS_PER_PAGE = 24;
 
 /* -------------------------------------------------------------------------- */
-/* Imagen de portada                                                          */
+/* Cover image                                                                */
 /*                                                                            */
-/* Estos valores tienen que coincidir con los del bucket, definidos en         */
+/* These values must match the bucket's, defined in                           */
 /* supabase/migrations/20260915120100_storage_avisos_imagenes.sql              */
 /* -------------------------------------------------------------------------- */
 
-export const IMAGEN_BUCKET = "avisos-imagenes";
+export const IMAGE_BUCKET = "avisos-imagenes";
 
-export const IMAGEN_MAX_BYTES = 5 * 1024 * 1024; // 5 MB
+export const IMAGE_MAX_BYTES = 5 * 1024 * 1024; // 5 MB
 
-export const IMAGEN_TIPOS_PERMITIDOS = [
+export const IMAGE_ALLOWED_TYPES = [
   "image/jpeg",
   "image/png",
   "image/webp",
 ] as const;
 
-/** Extensiones equivalentes, para el `accept` del input y el nombre final. */
-export const IMAGEN_EXTENSIONES: Record<string, string> = {
+/** Matching extensions, for the input's `accept` and the final file name. */
+export const IMAGE_EXTENSIONS: Record<string, string> = {
   "image/jpeg": "jpg",
   "image/png": "png",
   "image/webp": "webp",
 };
 
-export const IMAGEN_ACCEPT = IMAGEN_TIPOS_PERMITIDOS.join(",");
+export const IMAGE_ACCEPT = IMAGE_ALLOWED_TYPES.join(",");

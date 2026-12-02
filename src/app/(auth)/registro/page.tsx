@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { Card, CardBody, CardHeader, CardTitle } from "@/components/ui/card";
 import { AuthForm } from "@/features/auth/components/auth-form";
-import { rutaInternaSegura } from "@/features/auth/schemas";
+import { safeInternalPath } from "@/features/auth/schemas";
 
 type Props = {
   searchParams: Promise<{ redirectTo?: string | string[] }>;
@@ -14,9 +14,9 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-export default async function RegistroPage({ searchParams }: Props) {
+export default async function SignUpPage({ searchParams }: Props) {
   const { redirectTo } = await searchParams;
-  const destino = rutaInternaSegura(
+  const destination = safeInternalPath(
     Array.isArray(redirectTo) ? redirectTo[0] : redirectTo,
     "/avisos/nuevo",
   );
@@ -31,7 +31,7 @@ export default async function RegistroPage({ searchParams }: Props) {
         </p>
       </CardHeader>
       <CardBody>
-        <AuthForm modo="registro" redirectTo={destino} />
+        <AuthForm mode="signup" redirectTo={destination} />
       </CardBody>
     </Card>
   );

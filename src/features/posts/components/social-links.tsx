@@ -3,18 +3,18 @@ import { Link2 } from "lucide-react";
 import {
   InstagramIcon,
   YoutubeIcon,
-  type IconoLineal,
+  type LineIcon,
 } from "@/components/icons/brand-icons";
 import { cn } from "@/lib/utils";
 
-import type { Aviso } from "../types";
+import type { Post } from "../types";
 
-type CampoRed = keyof Pick<
-  Aviso,
+type SocialField = keyof Pick<
+  Post,
   "youtube_url" | "instagram_url" | "otra_red_url"
 >;
 
-const REDES = [
+const NETWORKS = [
   {
     key: "youtube_url",
     label: "YouTube",
@@ -34,33 +34,33 @@ const REDES = [
     hover: "hover:border-ink/30 hover:text-ink",
   },
 ] as const satisfies ReadonlyArray<{
-  key: CampoRed;
+  key: SocialField;
   label: string;
-  icon: IconoLineal;
+  icon: LineIcon;
   hover: string;
 }>;
 
 /**
- * Links a redes del aviso. Cada botón se oculta si el campo está vacío, y el
- * componente entero no renderiza nada si no se cargó ninguno.
+ * The post's social links. Each button is hidden if its field is empty, and
+ * the whole component renders nothing if none was filled in.
  */
-export function RedesLinks({
-  aviso,
+export function SocialLinks({
+  post,
   className,
 }: {
-  aviso: Pick<Aviso, "youtube_url" | "instagram_url" | "otra_red_url">;
+  post: Pick<Post, "youtube_url" | "instagram_url" | "otra_red_url">;
   className?: string;
 }) {
-  const disponibles = REDES.filter((red) => aviso[red.key]);
+  const available = NETWORKS.filter((network) => post[network.key]);
 
-  if (disponibles.length === 0) return null;
+  if (available.length === 0) return null;
 
   return (
     <ul className={cn("flex flex-wrap items-center gap-2", className)}>
-      {disponibles.map(({ key, label, icon: Icono, hover }) => (
+      {available.map(({ key, label, icon: Icon, hover }) => (
         <li key={key}>
           <a
-            href={aviso[key] as string}
+            href={post[key] as string}
             target="_blank"
             rel="noopener noreferrer nofollow"
             className={cn(
@@ -70,7 +70,7 @@ export function RedesLinks({
               hover,
             )}
           >
-            <Icono aria-hidden="true" className="size-4" strokeWidth={1.75} />
+            <Icon aria-hidden="true" className="size-4" strokeWidth={1.75} />
             {label}
           </a>
         </li>

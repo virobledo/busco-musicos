@@ -1,8 +1,8 @@
 import { Container } from "@/components/layout/container";
 
 /**
- * Route group `(auth)`: no agrega segmento a la URL, las rutas siguen siendo
- * `/login` y `/registro`. Solo centra el formulario en la pantalla.
+ * Route group `(auth)`: adds no URL segment, the routes are still `/login`
+ * and `/registro`. It just centers the form on the screen.
  */
 export default function AuthLayout({ children }: LayoutProps<"/">) {
   return (

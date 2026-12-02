@@ -112,7 +112,7 @@ Organización **por feature**, no por tipo de archivo:
 ```
 src/
 ├── app/         # Solo routing y composición de páginas
-├── features/    # Un módulo por dominio (avisos, auth): queries, actions,
+├── features/    # Un módulo por dominio (posts, auth): queries, actions,
 │                #   schemas y componentes propios
 ├── components/  # UI compartida (ui/, layout/, icons/)
 ├── lib/         # Clientes de Supabase, validación de env vars, utilidades
@@ -121,10 +121,12 @@ src/
 ```
 
 La idea es que sumar un dominio nuevo (por ejemplo, mensajería interna) sea crear
-`src/features/mensajes/` sin tocar `avisos/`.
+`src/features/messages/` sin tocar `posts/`.
 
-El idioma del dominio, los identificadores y los mensajes de usuario es
-**castellano rioplatense**; solo las APIs de framework quedan en inglés.
+Los identificadores y comentarios del código están en **inglés**. Lo que ve el
+usuario (textos de la UI, mensajes de error, URLs como `/avisos/nuevo` o
+`/mis-avisos` y sus search params) queda en **castellano rioplatense**, igual
+que el schema de la base (`avisos`, `titulo`, `estado`…).
 
 ---
 

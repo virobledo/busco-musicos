@@ -6,34 +6,34 @@ import { useState, useTransition } from "react";
 import { CircleCheck, CirclePause, LoaderCircle, SquarePen, Trash2 } from "lucide-react";
 
 import { Button, buttonStyles } from "@/components/ui/button";
-import type { AvisoEstado } from "@/types/database";
+import type { PostStatus } from "@/types/database";
 
-import { cambiarEstadoAviso, eliminarAviso } from "../actions";
+import { changePostStatus, deletePost } from "../actions";
 
 type Props = {
   id: string;
-  estado: AvisoEstado;
+  status: PostStatus;
 };
 
 /**
- * Acciones de un aviso propio en el panel "Mis avisos".
- * El borrado pide confirmación en línea en vez de abrir un `confirm()`.
+ * Actions for one of your own posts in the "Mis avisos" dashboard.
+ * Deleting asks for inline confirmation instead of opening a `confirm()`.
  */
-export function AvisoAcciones({ id, estado }: Props) {
-  const [pendiente, startTransition] = useTransition();
+export function PostActions({ id, status }: Props) {
+  const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const [confirmandoBorrado, setConfirmandoBorrado] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
 
-  function correr(accion: () => Promise<{ error?: string }>) {
+  function run(action: () => Promise<{ error?: string }>) {
     setError(null);
     startTransition(async () => {
-      const resultado = await accion();
-      if (resultado?.error) setError(resultado.error);
+      const result = await action();
+      if (result?.error) setError(result.error);
     });
   }
 
-  function cambiarEstado(nuevo: AvisoEstado) {
-    correr(() => cambiarEstadoAviso(id, nuevo));
+  function changeStatus(next: PostStatus) {
+    run(() => changePostStatus(id, next));
   }
 
   return (
@@ -41,59 +41,59 @@ export function AvisoAcciones({ id, estado }: Props) {
       <div className="flex flex-wrap items-center gap-2">
         <Link
           href={`/avisos/${id}/editar`}
-          className={buttonStyles({ variant: "contorno", size: "sm" })}
+          className={buttonStyles({ variant: "outline", size: "sm" })}
         >
           <SquarePen aria-hidden="true" className="size-4" />
           Editar
         </Link>
 
-        {estado === "activo" ? (
+        {status === "activo" ? (
           <Button
-            variant="contorno"
+            variant="outline"
             size="sm"
-            disabled={pendiente}
-            onClick={() => cambiarEstado("pausado")}
+            disabled={pending}
+            onClick={() => changeStatus("pausado")}
           >
             <CirclePause aria-hidden="true" className="size-4" />
             Pausar
           </Button>
         ) : (
           <Button
-            variant="contorno"
+            variant="outline"
             size="sm"
-            disabled={pendiente}
-            onClick={() => cambiarEstado("activo")}
+            disabled={pending}
+            onClick={() => changeStatus("activo")}
           >
             <CircleCheck aria-hidden="true" className="size-4" />
             Reactivar
           </Button>
         )}
 
-        {estado !== "cerrado" ? (
+        {status !== "cerrado" ? (
           <Button
-            variant="contorno"
+            variant="outline"
             size="sm"
-            disabled={pendiente}
-            onClick={() => cambiarEstado("cerrado")}
+            disabled={pending}
+            onClick={() => changeStatus("cerrado")}
           >
             Cerrar
           </Button>
         ) : null}
 
-        {confirmandoBorrado ? (
+        {confirmingDelete ? (
           <span className="inline-flex items-center gap-2 rounded-xl bg-danger-soft px-3 py-1.5 text-xs font-medium text-danger">
             ¿Eliminar definitivamente?
             <button
               type="button"
-              disabled={pendiente}
-              onClick={() => correr(() => eliminarAviso(id))}
+              disabled={pending}
+              onClick={() => run(() => deletePost(id))}
               className="underline underline-offset-2 hover:no-underline"
             >
               Sí, eliminar
             </button>
             <button
               type="button"
-              onClick={() => setConfirmandoBorrado(false)}
+              onClick={() => setConfirmingDelete(false)}
               className="text-ink-soft underline underline-offset-2 hover:no-underline"
             >
               Cancelar
@@ -101,17 +101,17 @@ export function AvisoAcciones({ id, estado }: Props) {
           </span>
         ) : (
           <Button
-            variant="peligro"
+            variant="danger"
             size="sm"
-            disabled={pendiente}
-            onClick={() => setConfirmandoBorrado(true)}
+            disabled={pending}
+            onClick={() => setConfirmingDelete(true)}
             aria-label="Eliminar aviso"
           >
             <Trash2 aria-hidden="true" className="size-4" />
           </Button>
         )}
 
-        {pendiente ? (
+        {pending ? (
           <LoaderCircle
             aria-hidden="true"
             className="size-4 animate-spin text-ink-soft"

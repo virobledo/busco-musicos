@@ -10,86 +10,84 @@ import { Button, buttonStyles } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
 
-import { actualizarAviso, crearAviso } from "../actions";
-import { avisoFormStateInicial, type AvisoFormState } from "../state";
+import { createPost, updatePost } from "../actions";
+import { initialPostFormState, type PostFormState } from "../state";
 import {
-  ESTADO_AVISO_AYUDA,
-  ESTADO_AVISO_LABEL,
-  GENEROS_MUSICALES,
-  INSTRUMENTOS,
-  TIPOS_AVISO,
+  INSTRUMENTS,
+  MUSIC_GENRES,
+  POST_STATUS_HELP,
+  POST_STATUS_LABEL,
+  POST_TYPES,
 } from "../constants";
-import type { AvisoFormValues } from "../schemas";
-import type { Aviso, AvisoEstado } from "../types";
-import { ImagenUpload } from "./imagen-upload";
+import type { PostFormValues } from "../schemas";
+import type { Post, PostStatus } from "../types";
+import { ImageUpload } from "./image-upload";
 
 type Props = {
   userId: string;
-  /** Se usa para precargar el email de contacto al crear. */
-  emailUsuario?: string;
-  /** Presente solo en modo edición. */
-  aviso?: Aviso;
+  /** Used to prefill the contact email when creating. */
+  userEmail?: string;
+  /** Present only in edit mode. */
+  post?: Post;
 };
 
-const ESTADOS: AvisoEstado[] = ["activo", "pausado", "cerrado"];
+const STATUSES: PostStatus[] = ["activo", "pausado", "cerrado"];
 
-function valoresIniciales(aviso?: Aviso, emailUsuario?: string): AvisoFormValues {
+function initialValues(post?: Post, userEmail?: string): PostFormValues {
   return {
-    tipo: aviso?.tipo ?? "",
-    titulo: aviso?.titulo ?? "",
-    descripcion: aviso?.descripcion ?? "",
-    instrumento: aviso?.instrumento ?? "",
-    genero_musical: aviso?.genero_musical ?? "",
-    ubicacion: aviso?.ubicacion ?? "",
-    imagen_url: aviso?.imagen_url ?? "",
-    youtube_url: aviso?.youtube_url ?? "",
-    instagram_url: aviso?.instagram_url ?? "",
-    otra_red_url: aviso?.otra_red_url ?? "",
-    contacto_nombre: aviso?.contacto_nombre ?? "",
-    contacto_email: aviso?.contacto_email ?? emailUsuario ?? "",
-    contacto_telefono: aviso?.contacto_telefono ?? "",
-    estado: aviso?.estado ?? "activo",
+    tipo: post?.tipo ?? "",
+    titulo: post?.titulo ?? "",
+    descripcion: post?.descripcion ?? "",
+    instrumento: post?.instrumento ?? "",
+    genero_musical: post?.genero_musical ?? "",
+    ubicacion: post?.ubicacion ?? "",
+    imagen_url: post?.imagen_url ?? "",
+    youtube_url: post?.youtube_url ?? "",
+    instagram_url: post?.instagram_url ?? "",
+    otra_red_url: post?.otra_red_url ?? "",
+    contacto_nombre: post?.contacto_nombre ?? "",
+    contacto_email: post?.contacto_email ?? userEmail ?? "",
+    contacto_telefono: post?.contacto_telefono ?? "",
+    estado: post?.estado ?? "activo",
   };
 }
 
-export function AvisoForm({ userId, emailUsuario, aviso }: Props) {
-  const editando = Boolean(aviso);
+export function PostForm({ userId, userEmail, post }: Props) {
+  const editing = Boolean(post);
 
-  const accion = editando
-    ? actualizarAviso.bind(null, aviso!.id)
-    : crearAviso;
+  const action = editing ? updatePost.bind(null, post!.id) : createPost;
 
-  const [state, formAction, pending] = useActionState<AvisoFormState, FormData>(
-    accion,
-    avisoFormStateInicial,
+  const [state, formAction, pending] = useActionState<PostFormState, FormData>(
+    action,
+    initialPostFormState,
   );
 
-  // Si el submit falló, se repuebla con lo tipeado; si no, con el aviso original.
-  const base = valoresIniciales(aviso, emailUsuario);
-  const v = (campo: keyof AvisoFormValues) =>
-    state.valores?.[campo] ?? base[campo];
-  const err = (campo: string) => state.errores?.[campo];
+  // If the submit failed, repopulate with what was typed; otherwise with the original post.
+  const base = initialValues(post, userEmail);
+  const v = (field: keyof PostFormValues) =>
+    state.values?.[field] ?? base[field];
+  const err = (field: string) => state.errors?.[field];
 
   return (
     <form action={formAction} className="space-y-10">
       {state.error ? <Alert tone="error">{state.error}</Alert> : null}
 
       {/* ---------------------------------------------------------------- */}
-      <Seccion
-        titulo="¿Qué estás buscando?"
-        descripcion="Esto define el color y el filtro con el que va a aparecer tu aviso."
+      <Section
+        title="¿Qué estás buscando?"
+        description="Esto define el color y el filtro con el que va a aparecer tu aviso."
       >
         <fieldset>
           <legend className="sr-only">Tipo de aviso</legend>
           <div className="grid gap-3 sm:grid-cols-2">
-            {TIPOS_AVISO.map((tipo) => (
+            {POST_TYPES.map((type) => (
               <label
-                key={tipo.value}
+                key={type.value}
                 className={cn(
                   "cursor-pointer rounded-xl border bg-card p-4 transition-colors duration-150",
                   "has-checked:border-transparent has-checked:ring-2",
                   "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink",
-                  tipo.tone === "busco"
+                  type.tone === "busco"
                     ? "has-checked:bg-busco-soft has-checked:ring-busco"
                     : "has-checked:bg-ofrezco-soft has-checked:ring-ofrezco",
                   err("tipo") ? "border-danger" : "border-line",
@@ -98,21 +96,21 @@ export function AvisoForm({ userId, emailUsuario, aviso }: Props) {
                 <input
                   type="radio"
                   name="tipo"
-                  value={tipo.value}
-                  defaultChecked={v("tipo") === tipo.value}
+                  value={type.value}
+                  defaultChecked={v("tipo") === type.value}
                   className="sr-only"
                   required
                 />
                 <span
                   className={cn(
                     "block text-sm font-semibold",
-                    tipo.tone === "busco" ? "text-busco" : "text-ofrezco",
+                    type.tone === "busco" ? "text-busco" : "text-ofrezco",
                   )}
                 >
-                  {tipo.label}
+                  {type.label}
                 </span>
                 <span className="mt-1 block text-sm text-ink-soft">
-                  {tipo.descripcion}
+                  {type.description}
                 </span>
               </label>
             ))}
@@ -123,12 +121,12 @@ export function AvisoForm({ userId, emailUsuario, aviso }: Props) {
             </p>
           ) : null}
         </fieldset>
-      </Seccion>
+      </Section>
 
       {/* ---------------------------------------------------------------- */}
-      <Seccion
-        titulo="El aviso"
-        descripcion="Cuanto más concreto, mejores respuestas vas a recibir."
+      <Section
+        title="El aviso"
+        description="Cuanto más concreto, mejores respuestas vas a recibir."
       >
         <Field htmlFor="titulo" label="Título" error={err("titulo")}>
           <Input
@@ -177,8 +175,8 @@ export function AvisoForm({ userId, emailUsuario, aviso }: Props) {
               placeholder="Ej: Batería"
             />
             <datalist id="instrumentos-sugeridos">
-              {INSTRUMENTOS.map((instrumento) => (
-                <option key={instrumento} value={instrumento} />
+              {INSTRUMENTS.map((instrument) => (
+                <option key={instrument} value={instrument} />
               ))}
             </datalist>
           </Field>
@@ -200,8 +198,8 @@ export function AvisoForm({ userId, emailUsuario, aviso }: Props) {
               placeholder="Ej: Rock"
             />
             <datalist id="generos-sugeridos">
-              {GENEROS_MUSICALES.map((genero) => (
-                <option key={genero} value={genero} />
+              {MUSIC_GENRES.map((genre) => (
+                <option key={genre} value={genre} />
               ))}
             </datalist>
           </Field>
@@ -224,23 +222,23 @@ export function AvisoForm({ userId, emailUsuario, aviso }: Props) {
           />
         </Field>
 
-        <ImagenUpload
+        <ImageUpload
           userId={userId}
           defaultValue={v("imagen_url")}
           error={err("imagen_url")}
         />
-      </Seccion>
+      </Section>
 
       {/* ---------------------------------------------------------------- */}
-      <Seccion
-        titulo="Links"
-        descripcion="Sumá material para que se entienda de qué va el proyecto."
+      <Section
+        title="Links"
+        description="Sumá material para que se entienda de qué va el proyecto."
       >
         <div className="grid gap-5 sm:grid-cols-2">
           <Field
             htmlFor="youtube_url"
             label="YouTube"
-            opcional
+            optional
             error={err("youtube_url")}
           >
             <Input
@@ -257,7 +255,7 @@ export function AvisoForm({ userId, emailUsuario, aviso }: Props) {
           <Field
             htmlFor="instagram_url"
             label="Instagram"
-            opcional
+            optional
             error={err("instagram_url")}
           >
             <Input
@@ -275,7 +273,7 @@ export function AvisoForm({ userId, emailUsuario, aviso }: Props) {
         <Field
           htmlFor="otra_red_url"
           label="Otro link"
-          opcional
+          optional
           error={err("otra_red_url")}
           hint="Spotify, Bandcamp, SoundCloud, TikTok, un drive con demos…"
         >
@@ -289,12 +287,12 @@ export function AvisoForm({ userId, emailUsuario, aviso }: Props) {
             placeholder="https://…"
           />
         </Field>
-      </Seccion>
+      </Section>
 
       {/* ---------------------------------------------------------------- */}
-      <Seccion
-        titulo="Contacto"
-        descripcion="Estos datos se muestran públicos en el aviso."
+      <Section
+        title="Contacto"
+        description="Estos datos se muestran públicos en el aviso."
       >
         <div className="grid gap-5 sm:grid-cols-2">
           <Field
@@ -333,7 +331,7 @@ export function AvisoForm({ userId, emailUsuario, aviso }: Props) {
         <Field
           htmlFor="contacto_telefono"
           label="Teléfono o WhatsApp"
-          opcional
+          optional
           error={err("contacto_telefono")}
         >
           <Input
@@ -347,13 +345,13 @@ export function AvisoForm({ userId, emailUsuario, aviso }: Props) {
             placeholder="+54 9 11 5555 5555"
           />
         </Field>
-      </Seccion>
+      </Section>
 
       {/* ---------------------------------------------------------------- */}
-      {editando ? (
-        <Seccion
-          titulo="Estado"
-          descripcion="Podés pausarlo mientras resolvés, o cerrarlo cuando ya no lo necesites."
+      {editing ? (
+        <Section
+          title="Estado"
+          description="Podés pausarlo mientras resolvés, o cerrarlo cuando ya no lo necesites."
         >
           <Field htmlFor="estado" label="Estado del aviso" error={err("estado")}>
             <Select
@@ -362,14 +360,14 @@ export function AvisoForm({ userId, emailUsuario, aviso }: Props) {
               defaultValue={v("estado")}
               invalid={Boolean(err("estado"))}
             >
-              {ESTADOS.map((estado) => (
-                <option key={estado} value={estado}>
-                  {ESTADO_AVISO_LABEL[estado]} — {ESTADO_AVISO_AYUDA[estado]}
+              {STATUSES.map((status) => (
+                <option key={status} value={status}>
+                  {POST_STATUS_LABEL[status]} — {POST_STATUS_HELP[status]}
                 </option>
               ))}
             </Select>
           </Field>
-        </Seccion>
+        </Section>
       ) : (
         <input type="hidden" name="estado" value="activo" />
       )}
@@ -377,8 +375,8 @@ export function AvisoForm({ userId, emailUsuario, aviso }: Props) {
       {/* ---------------------------------------------------------------- */}
       <div className="flex flex-col-reverse items-stretch gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-end">
         <Link
-          href={editando ? `/avisos/${aviso!.id}` : "/"}
-          className={buttonStyles({ variant: "contorno" })}
+          href={editing ? `/avisos/${post!.id}` : "/"}
+          className={buttonStyles({ variant: "outline" })}
         >
           Cancelar
         </Link>
@@ -388,7 +386,7 @@ export function AvisoForm({ userId, emailUsuario, aviso }: Props) {
               <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
               Guardando…
             </>
-          ) : editando ? (
+          ) : editing ? (
             "Guardar cambios"
           ) : (
             "Publicar aviso"
@@ -401,21 +399,21 @@ export function AvisoForm({ userId, emailUsuario, aviso }: Props) {
 
 /* -------------------------------------------------------------------------- */
 
-function Seccion({
-  titulo,
-  descripcion,
+function Section({
+  title,
+  description,
   children,
 }: {
-  titulo: string;
-  descripcion: string;
+  title: string;
+  description: string;
   children: React.ReactNode;
 }) {
   return (
     <section className="grid gap-6 md:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] md:gap-10">
       <div>
-        <h2 className="text-base font-semibold text-ink">{titulo}</h2>
+        <h2 className="text-base font-semibold text-ink">{title}</h2>
         <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">
-          {descripcion}
+          {description}
         </p>
       </div>
       <div className="space-y-5">{children}</div>

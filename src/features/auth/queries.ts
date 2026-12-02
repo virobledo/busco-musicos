@@ -5,12 +5,12 @@ import type { User } from "@supabase/supabase-js";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 /**
- * Usuario de la sesión actual, o `null` si no hay login.
+ * The current session's user, or `null` if nobody is logged in.
  *
- * Usa `getUser()` (no `getSession()`) porque valida el token contra el
- * servidor de Auth en lugar de confiar en la cookie.
+ * Uses `getUser()` (not `getSession()`) because it validates the token against
+ * the Auth server instead of trusting the cookie.
  */
-export async function getUsuarioActual(): Promise<User | null> {
+export async function getCurrentUser(): Promise<User | null> {
   const supabase = await createSupabaseServerClient();
   const {
     data: { user },
@@ -19,18 +19,18 @@ export async function getUsuarioActual(): Promise<User | null> {
 }
 
 /**
- * Igual que `getUsuarioActual`, pero redirige al login si no hay sesión.
- * El middleware ya protege estas rutas; esto es la segunda barrera, para que
- * ninguna página o action dependa solo de él.
+ * Same as `getCurrentUser`, but redirects to login when there's no session.
+ * The proxy (`src/proxy.ts`) already protects these routes; this is the second
+ * barrier, so no page or action depends on it alone.
  */
-export async function requerirUsuario(redirectTo?: string): Promise<User> {
-  const user = await getUsuarioActual();
+export async function requireUser(redirectTo?: string): Promise<User> {
+  const user = await getCurrentUser();
 
   if (!user) {
-    const destino = redirectTo
+    const destination = redirectTo
       ? `/login?redirectTo=${encodeURIComponent(redirectTo)}`
       : "/login";
-    redirect(destino);
+    redirect(destination);
   }
 
   return user;

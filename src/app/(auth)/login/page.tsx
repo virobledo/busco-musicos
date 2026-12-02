@@ -3,14 +3,14 @@ import type { Metadata } from "next";
 import { Alert } from "@/components/ui/alert";
 import { Card, CardBody, CardHeader, CardTitle } from "@/components/ui/card";
 import { AuthForm } from "@/features/auth/components/auth-form";
-import { rutaInternaSegura } from "@/features/auth/schemas";
+import { safeInternalPath } from "@/features/auth/schemas";
 
 type Props = {
   searchParams: Promise<{ redirectTo?: string | string[]; error?: string }>;
 };
 
-/** Errores que puede devolver `/auth/confirmar`. */
-const ERRORES: Record<string, string> = {
+/** Errors `/auth/confirmar` can return (the keys travel in the URL). */
+const ERRORS: Record<string, string> = {
   link_invalido: "El link de confirmación no es válido.",
   link_vencido:
     "El link de confirmación venció o ya se usó. Pedí uno nuevo registrándote otra vez.",
@@ -24,10 +24,10 @@ export const metadata: Metadata = {
 
 export default async function LoginPage({ searchParams }: Props) {
   const { redirectTo, error } = await searchParams;
-  const destino = rutaInternaSegura(
+  const destination = safeInternalPath(
     Array.isArray(redirectTo) ? redirectTo[0] : redirectTo,
   );
-  const mensajeError = error ? ERRORES[error] : undefined;
+  const errorMessage = error ? ERRORS[error] : undefined;
 
   return (
     <Card>
@@ -39,8 +39,8 @@ export default async function LoginPage({ searchParams }: Props) {
         </p>
       </CardHeader>
       <CardBody className="space-y-5">
-        {mensajeError ? <Alert tone="error">{mensajeError}</Alert> : null}
-        <AuthForm modo="login" redirectTo={destino} />
+        {errorMessage ? <Alert tone="error">{errorMessage}</Alert> : null}
+        <AuthForm mode="login" redirectTo={destination} />
       </CardBody>
     </Card>
   );

@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-export const credencialesSchema = z.object({
-  // trim + lowercase antes de validar, para que " Juan@Mail.com " pase.
+export const credentialsSchema = z.object({
+  // trim + lowercase before validating, so " Juan@Mail.com " passes.
   email: z
     .string()
     .trim()
@@ -13,15 +13,15 @@ export const credencialesSchema = z.object({
     .max(72, "La contraseña no puede superar los 72 caracteres."),
 });
 
-export type Credenciales = z.infer<typeof credencialesSchema>;
+export type Credentials = z.infer<typeof credentialsSchema>;
 
 /**
- * Solo aceptamos rutas internas como destino post-login.
- * Evita open redirects del estilo `/login?redirectTo=https://malicioso.com`.
+ * Only internal paths are accepted as a post-login destination.
+ * Prevents open redirects like `/login?redirectTo=https://malicioso.com`.
  */
-export function rutaInternaSegura(valor: unknown, fallback = "/mis-avisos") {
-  if (typeof valor !== "string") return fallback;
-  if (!valor.startsWith("/")) return fallback;
-  if (valor.startsWith("//")) return fallback;
-  return valor;
+export function safeInternalPath(value: unknown, fallback = "/mis-avisos") {
+  if (typeof value !== "string") return fallback;
+  if (!value.startsWith("/")) return fallback;
+  if (value.startsWith("//")) return fallback;
+  return value;
 }

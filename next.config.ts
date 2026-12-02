@@ -1,17 +1,17 @@
 import type { NextConfig } from "next";
 
 /**
- * El bucket `avisos-imagenes` es público, así que las imágenes se sirven desde
- * `<project-ref>.supabase.co/storage/v1/object/public/...`. Hay que habilitar
- * ese host en `next/image`.
+ * The `avisos-imagenes` bucket is public, so images are served from
+ * `<project-ref>.supabase.co/storage/v1/object/public/...`. That host has to be
+ * allowed in `next/image`.
  *
- * Se deriva de la env var en lugar de hardcodearlo, para que el mismo config
- * sirva en cualquier proyecto de Supabase.
+ * It's derived from the env var instead of hardcoded, so the same config works
+ * with any Supabase project.
  *
- * OJO: este archivo se evalúa UNA SOLA VEZ al arrancar el server. Next recarga
- * `.env.local` en caliente, pero no vuelve a correr este config, así que si
- * cambiás `NEXT_PUBLIC_SUPABASE_URL` hay que reiniciar `npm run dev`. Si no,
- * `next/image` sigue con el hostname viejo y responde
+ * NOTE: this file is evaluated ONLY ONCE when the server starts. Next hot-reloads
+ * `.env.local`, but doesn't re-run this config, so if you change
+ * `NEXT_PUBLIC_SUPABASE_URL` you have to restart `npm run dev`. Otherwise
+ * `next/image` keeps the old hostname and responds
  * `"url" parameter is not allowed`.
  */
 function supabaseImagePattern() {
@@ -28,7 +28,7 @@ function supabaseImagePattern() {
       },
     ];
   } catch {
-    // URL inválida: `src/lib/env.ts` va a tirar un error mucho más claro.
+    // Invalid URL: `src/lib/env.ts` will throw a much clearer error.
     return [];
   }
 }

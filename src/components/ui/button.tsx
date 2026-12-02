@@ -3,12 +3,12 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 export type ButtonVariant =
-  | "primario"
+  | "primary"
   | "ofrezco"
-  | "neutro"
-  | "contorno"
-  | "fantasma"
-  | "peligro";
+  | "neutral"
+  | "outline"
+  | "ghost"
+  | "danger";
 
 export type ButtonSize = "sm" | "md" | "lg";
 
@@ -18,27 +18,27 @@ const BASE =
   "active:scale-[0.985] disabled:pointer-events-none disabled:opacity-50 " +
   "whitespace-nowrap select-none";
 
-const VARIANTES: Record<ButtonVariant, string> = {
-  primario: "bg-busco text-white shadow-card hover:bg-busco/90",
+const VARIANTS: Record<ButtonVariant, string> = {
+  primary: "bg-busco text-white shadow-card hover:bg-busco/90",
   ofrezco: "bg-ofrezco text-white shadow-card hover:bg-ofrezco/90",
-  neutro: "bg-ink text-white shadow-card hover:bg-ink/90",
-  contorno: "border border-line bg-card text-ink hover:bg-surface",
-  fantasma: "text-ink-soft hover:bg-surface hover:text-ink",
-  peligro: "border border-line bg-card text-danger hover:bg-danger-soft",
+  neutral: "bg-ink text-white shadow-card hover:bg-ink/90",
+  outline: "border border-line bg-card text-ink hover:bg-surface",
+  ghost: "text-ink-soft hover:bg-surface hover:text-ink",
+  danger: "border border-line bg-card text-danger hover:bg-danger-soft",
 };
 
-const TAMANOS: Record<ButtonSize, string> = {
+const SIZES: Record<ButtonSize, string> = {
   sm: "h-9 px-3 text-sm",
   md: "h-11 px-5 text-sm",
   lg: "h-12 px-6 text-base",
 };
 
 /**
- * Clases del botón, para reutilizarlas en elementos que no son `<button>`
- * (típicamente un `<Link>` que tiene que verse como botón).
+ * Button classes, to reuse on elements that aren't a `<button>`
+ * (typically a `<Link>` that has to look like a button).
  */
 export function buttonStyles({
-  variant = "primario",
+  variant = "primary",
   size = "md",
   className,
 }: {
@@ -46,7 +46,7 @@ export function buttonStyles({
   size?: ButtonSize;
   className?: string;
 } = {}) {
-  return cn(BASE, VARIANTES[variant], TAMANOS[size], className);
+  return cn(BASE, VARIANTS[variant], SIZES[size], className);
 }
 
 type ButtonProps = ComponentProps<"button"> & {

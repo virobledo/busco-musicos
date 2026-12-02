@@ -5,9 +5,9 @@ import type { Metadata } from "next";
 import { ArrowLeft } from "lucide-react";
 
 import { Container } from "@/components/layout/container";
-import { AvisoForm } from "@/features/avisos/components/aviso-form";
-import { getAviso } from "@/features/avisos/queries";
-import { requerirUsuario } from "@/features/auth/queries";
+import { PostForm } from "@/features/posts/components/post-form";
+import { getPost } from "@/features/posts/queries";
+import { requireUser } from "@/features/auth/queries";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -18,19 +18,19 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-export default async function EditarAvisoPage({ params }: Props) {
+export default async function EditPostPage({ params }: Props) {
   const { id } = await params;
-  const user = await requerirUsuario(`/avisos/${id}/editar`);
-  const aviso = await getAviso(id);
+  const user = await requireUser(`/avisos/${id}/editar`);
+  const post = await getPost(id);
 
-  // 404 tanto si no existe como si es de otra persona: no revelamos la
-  // diferencia. El UPDATE está bloqueado igual por RLS.
-  if (!aviso || aviso.user_id !== user.id) notFound();
+  // 404 both when it doesn't exist and when it belongs to someone else: we
+  // don't reveal the difference. The UPDATE is blocked by RLS anyway.
+  if (!post || post.user_id !== user.id) notFound();
 
   return (
     <Container className="py-8 sm:py-12">
       <Link
-        href={`/avisos/${aviso.id}`}
+        href={`/avisos/${post.id}`}
         className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-soft transition-colors hover:text-ink"
       >
         <ArrowLeft aria-hidden="true" className="size-4" />
@@ -47,7 +47,7 @@ export default async function EditarAvisoPage({ params }: Props) {
       </header>
 
       <div className="mt-10 max-w-4xl">
-        <AvisoForm userId={user.id} emailUsuario={user.email} aviso={aviso} />
+        <PostForm userId={user.id} userEmail={user.email} post={post} />
       </div>
     </Container>
   );

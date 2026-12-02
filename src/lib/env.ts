@@ -1,11 +1,11 @@
 import { z } from "zod";
 
 /**
- * Validación de variables de entorno.
+ * Environment variable validation.
  *
- * Las `NEXT_PUBLIC_*` se referencian de forma literal a propósito: Next las
- * reemplaza en tiempo de build, y eso solo funciona con acceso directo a
- * `process.env.NEXT_PUBLIC_X` (no con `process.env[key]`).
+ * The `NEXT_PUBLIC_*` vars are referenced literally on purpose: Next replaces
+ * them at build time, and that only works with direct access to
+ * `process.env.NEXT_PUBLIC_X` (not `process.env[key]`).
  */
 const envSchema = z.object({
   NEXT_PUBLIC_SUPABASE_URL: z.url(
@@ -23,26 +23,26 @@ const parsed = envSchema.safeParse({
   NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
 });
 
-const AYUDA =
+const HELP =
   "Copiá `.env.example` a `.env.local` y completá los valores con los de tu " +
   "proyecto: Supabase → Project Settings → API.";
 
 if (!parsed.success) {
-  const detalle = parsed.error.issues
+  const details = parsed.error.issues
     .map((issue) => `  · ${issue.path.join(".")}: ${issue.message}`)
     .join("\n");
 
-  throw new Error(`Configuración de entorno inválida.\n${detalle}\n\n${AYUDA}`);
+  throw new Error(`Configuración de entorno inválida.\n${details}\n\n${HELP}`);
 }
 
-// Los valores de ejemplo pasan la validación de formato pero no apuntan a
-// ningún proyecto real: mejor fallar acá que con un error de red opaco.
+// The example values pass format validation but don't point at any real
+// project: better to fail here than with an opaque network error.
 if (
   parsed.data.NEXT_PUBLIC_SUPABASE_URL.includes("tu-proyecto") ||
   parsed.data.NEXT_PUBLIC_SUPABASE_ANON_KEY.startsWith("tu-anon-key")
 ) {
   throw new Error(
-    `Las variables de Supabase todavía tienen los valores de ejemplo.\n\n${AYUDA}`,
+    `Las variables de Supabase todavía tienen los valores de ejemplo.\n\n${HELP}`,
   );
 }
 

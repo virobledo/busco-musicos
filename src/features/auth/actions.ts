@@ -6,11 +6,11 @@ import { redirect } from "next/navigation";
 import { env } from "@/lib/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-import { credencialesSchema, rutaInternaSegura } from "./schemas";
+import { credentialsSchema, safeInternalPath } from "./schemas";
 import type { AuthState } from "./state";
 
-/** Traduce los errores de Supabase Auth a mensajes en castellano. */
-function mensajeDeError(code: string | undefined, fallback: string) {
+/** Translates Supabase Auth errors into user-facing messages in Spanish. */
+function errorMessage(code: string | undefined, fallback: string) {
   switch (code) {
     case "invalid_credentials":
       return "Email o contraseña incorrectos.";
@@ -32,15 +32,15 @@ function mensajeDeError(code: string | undefined, fallback: string) {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Iniciar sesión                                                             */
+/* Sign in                                                                    */
 /* -------------------------------------------------------------------------- */
 
-export async function iniciarSesion(
+export async function signIn(
   _prevState: AuthState,
   formData: FormData,
 ): Promise<AuthState> {
   const email = String(formData.get("email") ?? "");
-  const parsed = credencialesSchema.safeParse({
+  const parsed = credentialsSchema.safeParse({
     email,
     password: formData.get("password"),
   });
@@ -57,26 +57,26 @@ export async function iniciarSesion(
 
   if (error) {
     return {
-      error: mensajeDeError(error.code, "No pudimos iniciar sesión."),
+      error: errorMessage(error.code, "No pudimos iniciar sesión."),
       email,
     };
   }
 
-  const destino = rutaInternaSegura(formData.get("redirectTo"));
+  const destination = safeInternalPath(formData.get("redirectTo"));
   revalidatePath("/", "layout");
-  redirect(destino);
+  redirect(destination);
 }
 
 /* -------------------------------------------------------------------------- */
-/* Registro                                                                   */
+/* Sign up                                                                    */
 /* -------------------------------------------------------------------------- */
 
-export async function registrarse(
+export async function signUp(
   _prevState: AuthState,
   formData: FormData,
 ): Promise<AuthState> {
   const email = String(formData.get("email") ?? "");
-  const parsed = credencialesSchema.safeParse({
+  const parsed = credentialsSchema.safeParse({
     email,
     password: formData.get("password"),
   });
@@ -92,42 +92,42 @@ export async function registrarse(
     return { error: "Las contraseñas no coinciden.", email };
   }
 
-  const destino = rutaInternaSegura(formData.get("redirectTo"));
+  const destination = safeInternalPath(formData.get("redirectTo"));
   const supabase = await createSupabaseServerClient();
 
   const { data, error } = await supabase.auth.signUp({
     ...parsed.data,
     options: {
-      emailRedirectTo: `${env.NEXT_PUBLIC_SITE_URL}/auth/confirmar?next=${encodeURIComponent(destino)}`,
+      emailRedirectTo: `${env.NEXT_PUBLIC_SITE_URL}/auth/confirmar?next=${encodeURIComponent(destination)}`,
     },
   });
 
   if (error) {
     return {
-      error: mensajeDeError(error.code, "No pudimos crear la cuenta."),
+      error: errorMessage(error.code, "No pudimos crear la cuenta."),
       email,
     };
   }
 
-  // Si el proyecto tiene "Confirm email" activo, `signUp` no devuelve sesión:
-  // hay que esperar a que la persona haga clic en el mail.
+  // If the project has "Confirm email" on, `signUp` returns no session:
+  // we have to wait for the person to click the link in the email.
   if (!data.session) {
     return {
-      aviso:
+      notice:
         "Te mandamos un mail para confirmar la cuenta. Abrilo y volvé para iniciar sesión.",
       email,
     };
   }
 
   revalidatePath("/", "layout");
-  redirect(destino);
+  redirect(destination);
 }
 
 /* -------------------------------------------------------------------------- */
-/* Cerrar sesión                                                              */
+/* Sign out                                                                   */
 /* -------------------------------------------------------------------------- */
 
-export async function cerrarSesion() {
+export async function signOut() {
   const supabase = await createSupabaseServerClient();
   await supabase.auth.signOut();
   revalidatePath("/", "layout");

@@ -2,17 +2,17 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import type { EmailOtpType } from "@supabase/supabase-js";
 
-import { rutaInternaSegura } from "@/features/auth/schemas";
+import { safeInternalPath } from "@/features/auth/schemas";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 /**
- * Destino del link de confirmación de email que manda Supabase.
+ * Target of the email confirmation link Supabase sends.
  *
- * Solo hace falta si en el dashboard está activo
- * Authentication → Email → "Confirm email". Si está desactivado (lo cómodo
- * para desarrollo), `signUp` devuelve sesión directamente y esta ruta no se usa.
+ * Only needed if Authentication → Email → "Confirm email" is on in the
+ * dashboard. If it's off (the convenient setting for development), `signUp`
+ * returns a session directly and this route isn't used.
  *
- * Hay que declararla en Authentication → URL Configuration → Redirect URLs:
+ * It has to be declared in Authentication → URL Configuration → Redirect URLs:
  *   http://localhost:3000/auth/confirmar
  */
 export async function GET(request: NextRequest) {
@@ -20,7 +20,7 @@ export async function GET(request: NextRequest) {
 
   const token_hash = searchParams.get("token_hash");
   const type = searchParams.get("type") as EmailOtpType | null;
-  const next = rutaInternaSegura(searchParams.get("next"), "/mis-avisos");
+  const next = safeInternalPath(searchParams.get("next"), "/mis-avisos");
 
   if (!token_hash || !type) {
     return NextResponse.redirect(

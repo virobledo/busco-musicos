@@ -6,11 +6,11 @@ import { env } from "@/lib/env";
 import type { Database } from "@/types/database";
 
 /**
- * Cliente de Supabase para el servidor: Server Components, Server Actions y
+ * Supabase client for the server: Server Components, Server Actions and
  * Route Handlers.
  *
- * Se crea uno por request (nunca guardar la instancia en una variable de
- * módulo) porque va atado a las cookies de sesión de ese request.
+ * One is created per request (never store the instance in a module-level
+ * variable) because it is tied to that request's session cookies.
  */
 export async function createSupabaseServerClient() {
   const cookieStore = await cookies();
@@ -29,9 +29,9 @@ export async function createSupabaseServerClient() {
               cookieStore.set(name, value, options);
             }
           } catch {
-            // Los Server Components no pueden escribir cookies. Se ignora a
-            // propósito: el middleware (`src/middleware.ts`) ya se encarga de
-            // refrescar la sesión y persistir las cookies nuevas.
+            // Server Components can't write cookies. Ignored on purpose: the
+            // proxy (`src/proxy.ts`) already refreshes the session and
+            // persists the new cookies.
           }
         },
       },

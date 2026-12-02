@@ -9,41 +9,41 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 
-import { iniciarSesion, registrarse } from "../actions";
-import { authStateInicial, type AuthState } from "../state";
+import { signIn, signUp } from "../actions";
+import { initialAuthState, type AuthState } from "../state";
 
-type Modo = "login" | "registro";
+type Mode = "login" | "signup";
 
 const COPY = {
   login: {
     submit: "Entrar",
     submitting: "Entrando…",
-    pie: "¿No tenés cuenta?",
-    pieLink: "Creá una",
-    pieHref: "/registro",
+    footer: "¿No tenés cuenta?",
+    footerLink: "Creá una",
+    footerHref: "/registro",
   },
-  registro: {
+  signup: {
     submit: "Crear cuenta",
     submitting: "Creando cuenta…",
-    pie: "¿Ya tenés cuenta?",
-    pieLink: "Iniciá sesión",
-    pieHref: "/login",
+    footer: "¿Ya tenés cuenta?",
+    footerLink: "Iniciá sesión",
+    footerHref: "/login",
   },
 } as const;
 
 export function AuthForm({
-  modo,
+  mode,
   redirectTo,
 }: {
-  modo: Modo;
+  mode: Mode;
   redirectTo?: string;
 }) {
-  const accion = modo === "login" ? iniciarSesion : registrarse;
+  const action = mode === "login" ? signIn : signUp;
   const [state, formAction, pending] = useActionState<AuthState, FormData>(
-    accion,
-    authStateInicial,
+    action,
+    initialAuthState,
   );
-  const copy = COPY[modo];
+  const copy = COPY[mode];
 
   return (
     <form action={formAction} className="space-y-5">
@@ -52,7 +52,7 @@ export function AuthForm({
       ) : null}
 
       {state.error ? <Alert tone="error">{state.error}</Alert> : null}
-      {state.aviso ? <Alert tone="exito">{state.aviso}</Alert> : null}
+      {state.notice ? <Alert tone="success">{state.notice}</Alert> : null}
 
       <Field htmlFor="email" label="Email">
         <Input
@@ -70,20 +70,20 @@ export function AuthForm({
       <Field
         htmlFor="password"
         label="Contraseña"
-        hint={modo === "registro" ? "Mínimo 8 caracteres." : undefined}
+        hint={mode === "signup" ? "Mínimo 8 caracteres." : undefined}
       >
         <Input
           id="password"
           name="password"
           type="password"
-          autoComplete={modo === "login" ? "current-password" : "new-password"}
+          autoComplete={mode === "login" ? "current-password" : "new-password"}
           required
           minLength={8}
           placeholder="••••••••"
         />
       </Field>
 
-      {modo === "registro" ? (
+      {mode === "signup" ? (
         <Field htmlFor="password_confirmacion" label="Repetir contraseña">
           <Input
             id="password_confirmacion"
@@ -109,12 +109,12 @@ export function AuthForm({
       </Button>
 
       <p className="text-center text-sm text-ink-soft">
-        {copy.pie}{" "}
+        {copy.footer}{" "}
         <Link
-          href={copy.pieHref}
+          href={copy.footerHref}
           className="font-medium text-ink underline underline-offset-4 hover:text-busco"
         >
-          {copy.pieLink}
+          {copy.footerLink}
         </Link>
       </p>
     </form>

@@ -3,14 +3,14 @@ import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
-type AlertTone = "error" | "exito" | "info";
+type AlertTone = "error" | "success" | "info";
 
-const TONOS = {
+const TONES = {
   error: {
     icon: CircleAlert,
     className: "border-danger/20 bg-danger-soft text-danger",
   },
-  exito: {
+  success: {
     icon: CircleCheck,
     className: "border-busco/20 bg-busco-soft text-busco",
   },
@@ -29,7 +29,7 @@ export function Alert({
   children: ReactNode;
   className?: string;
 }) {
-  const { icon: Icon, className: toneClassName } = TONOS[tone];
+  const { icon: Icon, className: toneClassName } = TONES[tone];
 
   return (
     <div

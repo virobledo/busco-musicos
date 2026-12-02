@@ -6,16 +6,16 @@ import { SearchX } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { buttonStyles } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { AvisoCard } from "@/features/avisos/components/aviso-card";
-import { AvisosFiltros } from "@/features/avisos/components/avisos-filtros";
-import { listarAvisos, listarUbicaciones } from "@/features/avisos/queries";
+import { PostCard } from "@/features/posts/components/post-card";
+import { PostFilters } from "@/features/posts/components/post-filters";
+import { listLocations, listPosts } from "@/features/posts/queries";
 import {
-  filtrosDesdeSearchParams,
-  type SearchParamsCrudos,
-} from "@/features/avisos/schemas";
+  filtersFromSearchParams,
+  type RawSearchParams,
+} from "@/features/posts/schemas";
 
 type Props = {
-  searchParams: Promise<SearchParamsCrudos>;
+  searchParams: Promise<RawSearchParams>;
 };
 
 function Hero() {
@@ -36,7 +36,7 @@ function Hero() {
             </Link>
             <Link
               href="/?tipo=me_ofrezco"
-              className={buttonStyles({ variant: "contorno", size: "lg" })}
+              className={buttonStyles({ variant: "outline", size: "lg" })}
             >
               Ver músicos disponibles
             </Link>
@@ -60,29 +60,29 @@ function GridSkeleton() {
   );
 }
 
-/** Se separa en su propio componente para poder envolverlo en Suspense. */
-async function ListadoAvisos({ searchParams }: Props) {
-  const filtros = filtrosDesdeSearchParams(await searchParams);
+/** Split into its own component so it can be wrapped in Suspense. */
+async function PostListing({ searchParams }: Props) {
+  const filters = filtersFromSearchParams(await searchParams);
 
-  const [avisos, ubicaciones] = await Promise.all([
-    listarAvisos(filtros),
-    listarUbicaciones(),
+  const [posts, locations] = await Promise.all([
+    listPosts(filters),
+    listLocations(),
   ]);
 
   return (
     <>
-      <AvisosFiltros
-        valores={filtros}
-        ubicaciones={ubicaciones}
-        total={avisos.length}
+      <PostFilters
+        values={filters}
+        locations={locations}
+        total={posts.length}
       />
 
       <div className="mt-8">
-        {avisos.length === 0 ? (
+        {posts.length === 0 ? (
           <EmptyState
             icon={SearchX}
-            titulo="No encontramos avisos con esos filtros"
-            descripcion="Probá ampliando la búsqueda, o publicá vos el aviso que estás buscando."
+            title="No encontramos avisos con esos filtros"
+            description="Probá ampliando la búsqueda, o publicá vos el aviso que estás buscando."
           >
             <Link href="/avisos/nuevo" className={buttonStyles()}>
               Publicar un aviso
@@ -90,9 +90,9 @@ async function ListadoAvisos({ searchParams }: Props) {
           </EmptyState>
         ) : (
           <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {avisos.map((aviso) => (
-              <li key={aviso.id}>
-                <AvisoCard aviso={aviso} />
+            {posts.map((post) => (
+              <li key={post.id}>
+                <PostCard post={post} />
               </li>
             ))}
           </ul>
@@ -108,7 +108,7 @@ export default function HomePage({ searchParams }: Props) {
       <Hero />
       <Container className="py-10 sm:py-12">
         <Suspense fallback={<GridSkeleton />}>
-          <ListadoAvisos searchParams={searchParams} />
+          <PostListing searchParams={searchParams} />
         </Suspense>
       </Container>
     </>

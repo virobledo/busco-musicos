@@ -1,22 +1,25 @@
 /**
- * Tipos de la base de datos.
+ * Database types.
  *
- * Están escritos a mano para que el proyecto arranque sin depender de la CLI,
- * y reflejan exactamente `supabase/migrations/`. Cuando el schema crezca,
- * conviene regenerarlos:
+ * Hand-written so the project runs without depending on the CLI, and they
+ * mirror `supabase/migrations/` exactly. When the schema grows, regenerate
+ * them:
  *
  *   npx supabase gen types typescript --project-id <ref> --schema public \
  *     > src/types/database.ts
+ *
+ * The TS identifiers are in English, but the table, column and enum names are
+ * the real ones in Postgres (in Spanish): `avisos`, `titulo`, `estado`, etc.
  */
 
-export type AvisoTipo = "busco_musico" | "me_ofrezco";
-export type AvisoEstado = "activo" | "pausado" | "cerrado";
+export type PostType = "busco_musico" | "me_ofrezco";
+export type PostStatus = "activo" | "pausado" | "cerrado";
 
-/** Fila tal como la devuelve Postgres. */
-export type AvisoRow = {
+/** Row as returned by Postgres. */
+export type PostRow = {
   id: string;
   user_id: string;
-  tipo: AvisoTipo;
+  tipo: PostType;
   titulo: string;
   descripcion: string;
   instrumento: string;
@@ -29,34 +32,34 @@ export type AvisoRow = {
   contacto_nombre: string;
   contacto_email: string;
   contacto_telefono: string | null;
-  estado: AvisoEstado;
+  estado: PostStatus;
   created_at: string;
   updated_at: string;
 };
 
-/** Payload de INSERT: lo que tiene default en la DB es opcional acá. */
-export type AvisoInsert = Omit<
-  AvisoRow,
+/** INSERT payload: anything with a DB default is optional here. */
+export type PostInsert = Omit<
+  PostRow,
   "id" | "estado" | "created_at" | "updated_at"
 > & {
   id?: string;
-  estado?: AvisoEstado;
+  estado?: PostStatus;
   created_at?: string;
   updated_at?: string;
 };
 
-/** Payload de UPDATE. `user_id` y `created_at` los bloquea un trigger. */
-export type AvisoUpdate = Partial<
-  Omit<AvisoRow, "id" | "user_id" | "created_at" | "updated_at">
+/** UPDATE payload. `user_id` and `created_at` are locked by a trigger. */
+export type PostUpdate = Partial<
+  Omit<PostRow, "id" | "user_id" | "created_at" | "updated_at">
 >;
 
 export type Database = {
   public: {
     Tables: {
       avisos: {
-        Row: AvisoRow;
-        Insert: AvisoInsert;
-        Update: AvisoUpdate;
+        Row: PostRow;
+        Insert: PostInsert;
+        Update: PostUpdate;
         Relationships: [
           {
             foreignKeyName: "avisos_user_id_fkey";
@@ -71,8 +74,8 @@ export type Database = {
     Views: Record<never, never>;
     Functions: Record<never, never>;
     Enums: {
-      aviso_tipo: AvisoTipo;
-      aviso_estado: AvisoEstado;
+      aviso_tipo: PostType;
+      aviso_estado: PostStatus;
     };
     CompositeTypes: Record<never, never>;
   };

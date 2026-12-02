@@ -6,14 +6,14 @@ import { env } from "@/lib/env";
 import type { Database } from "@/types/database";
 
 /**
- * Cliente de Supabase para el navegador (Client Components).
+ * Supabase client for the browser (Client Components).
  *
- * Se usa para lo que tiene que pasar del lado del cliente: la subida de
- * imágenes a Storage. Todo el resto (lecturas y escrituras en `avisos`) va por
- * Server Components y Server Actions con el cliente de `server.ts`.
+ * Used for what has to happen client-side: uploading images to Storage.
+ * Everything else (reads and writes on `avisos`) goes through Server
+ * Components and Server Actions with the client from `server.ts`.
  *
- * `createBrowserClient` memoiza internamente, así que llamarla en varios
- * componentes no crea varias conexiones.
+ * `createBrowserClient` memoizes internally, so calling it from several
+ * components doesn't create several connections.
  */
 export function createSupabaseBrowserClient() {
   return createBrowserClient<Database>(

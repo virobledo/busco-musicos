@@ -4,56 +4,56 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import type { AvisoEstado } from "@/types/database";
+import type { PostStatus } from "@/types/database";
 
-import { IMAGEN_BUCKET } from "./constants";
-import { pathDesdeUrlPublica } from "./imagen";
+import { IMAGE_BUCKET } from "./constants";
+import { pathFromPublicUrl } from "./image";
 import {
-  avisoDesdeFormData,
-  avisoSchema,
-  erroresPorCampo,
-  esUuid,
-  valoresDesdeFormData,
+  errorsByField,
+  isUuid,
+  postFromFormData,
+  postSchema,
+  valuesFromFormData,
 } from "./schemas";
-import type { AccionSimpleState, AvisoFormState } from "./state";
-import { requerirUsuario } from "../auth/queries";
+import type { PostFormState, SimpleActionState } from "./state";
+import { requireUser } from "../auth/queries";
 
-/** Invalida las vistas que muestran avisos. */
-function revalidarAvisos(id?: string) {
+/** Invalidates the views that show posts. */
+function revalidatePosts(id?: string) {
   revalidatePath("/");
   revalidatePath("/mis-avisos");
   if (id) revalidatePath(`/avisos/${id}`);
 }
 
 /**
- * Borra una imagen del bucket desde el servidor.
- * Best-effort: si falla, el aviso ya se guardó y no vale la pena abortar.
+ * Deletes an image from the bucket on the server.
+ * Best-effort: if it fails, the post is already saved and aborting isn't worth it.
  */
-async function borrarImagenSiEsPropia(url: string | null) {
+async function deleteImageIfOwned(url: string | null) {
   if (!url) return;
-  const path = pathDesdeUrlPublica(url);
+  const path = pathFromPublicUrl(url);
   if (!path) return;
 
   const supabase = await createSupabaseServerClient();
-  await supabase.storage.from(IMAGEN_BUCKET).remove([path]);
+  await supabase.storage.from(IMAGE_BUCKET).remove([path]);
 }
 
 /* -------------------------------------------------------------------------- */
-/* Crear                                                                      */
+/* Create                                                                     */
 /* -------------------------------------------------------------------------- */
 
-export async function crearAviso(
-  _prevState: AvisoFormState,
+export async function createPost(
+  _prevState: PostFormState,
   formData: FormData,
-): Promise<AvisoFormState> {
-  const user = await requerirUsuario("/avisos/nuevo");
+): Promise<PostFormState> {
+  const user = await requireUser("/avisos/nuevo");
 
-  const parsed = avisoSchema.safeParse(avisoDesdeFormData(formData));
+  const parsed = postSchema.safeParse(postFromFormData(formData));
 
   if (!parsed.success) {
     return {
-      errores: erroresPorCampo(parsed.error),
-      valores: valoresDesdeFormData(formData),
+      errors: errorsByField(parsed.error),
+      values: valuesFromFormData(formData),
     };
   }
 
@@ -69,54 +69,54 @@ export async function crearAviso(
       error:
         error?.message ??
         "No pudimos publicar el aviso. Probá de nuevo en un momento.",
-      valores: valoresDesdeFormData(formData),
+      values: valuesFromFormData(formData),
     };
   }
 
-  revalidarAvisos(data.id);
+  revalidatePosts(data.id);
   redirect(`/avisos/${data.id}?publicado=1`);
 }
 
 /* -------------------------------------------------------------------------- */
-/* Editar                                                                     */
+/* Edit                                                                       */
 /* -------------------------------------------------------------------------- */
 
 /**
- * El `id` llega por `.bind()` desde el componente, no por el FormData: así no
- * se puede reapuntar el update a otro aviso manipulando el HTML.
- * De todas formas el `.eq("user_id")` y RLS lo bloquearían.
+ * The `id` arrives via `.bind()` from the component, not via the FormData: that
+ * way the update can't be re-pointed at another post by tampering with the HTML.
+ * The `.eq("user_id")` and RLS would block it anyway.
  */
-export async function actualizarAviso(
+export async function updatePost(
   id: string,
-  _prevState: AvisoFormState,
+  _prevState: PostFormState,
   formData: FormData,
-): Promise<AvisoFormState> {
-  const user = await requerirUsuario(`/avisos/${id}/editar`);
+): Promise<PostFormState> {
+  const user = await requireUser(`/avisos/${id}/editar`);
 
-  if (!esUuid(id)) {
+  if (!isUuid(id)) {
     return { error: "El aviso que querés editar no existe." };
   }
 
-  const parsed = avisoSchema.safeParse(avisoDesdeFormData(formData));
+  const parsed = postSchema.safeParse(postFromFormData(formData));
 
   if (!parsed.success) {
     return {
-      errores: erroresPorCampo(parsed.error),
-      valores: valoresDesdeFormData(formData),
+      errors: errorsByField(parsed.error),
+      values: valuesFromFormData(formData),
     };
   }
 
   const supabase = await createSupabaseServerClient();
 
-  // Se lee la imagen anterior para poder limpiarla si cambió.
-  const { data: previo } = await supabase
+  // Read the previous image so it can be cleaned up if it changed.
+  const { data: previous } = await supabase
     .from("avisos")
     .select("imagen_url")
     .eq("id", id)
     .eq("user_id", user.id)
     .maybeSingle();
 
-  if (!previo) {
+  if (!previous) {
     return { error: "Ese aviso no existe o no es tuyo." };
   }
 
@@ -129,36 +129,36 @@ export async function actualizarAviso(
   if (error) {
     return {
       error: error.message,
-      valores: valoresDesdeFormData(formData),
+      values: valuesFromFormData(formData),
     };
   }
 
-  if (previo.imagen_url && previo.imagen_url !== parsed.data.imagen_url) {
-    await borrarImagenSiEsPropia(previo.imagen_url);
+  if (previous.imagen_url && previous.imagen_url !== parsed.data.imagen_url) {
+    await deleteImageIfOwned(previous.imagen_url);
   }
 
-  revalidarAvisos(id);
+  revalidatePosts(id);
   redirect(`/avisos/${id}?actualizado=1`);
 }
 
 /* -------------------------------------------------------------------------- */
-/* Cambiar estado (pausar / reactivar / cerrar)                               */
+/* Change status (pause / reactivate / close)                                 */
 /* -------------------------------------------------------------------------- */
 
-export async function cambiarEstadoAviso(
+export async function changePostStatus(
   id: string,
-  estado: AvisoEstado,
-): Promise<AccionSimpleState> {
-  const user = await requerirUsuario("/mis-avisos");
+  status: PostStatus,
+): Promise<SimpleActionState> {
+  const user = await requireUser("/mis-avisos");
 
-  if (!esUuid(id)) {
+  if (!isUuid(id)) {
     return { error: "El aviso no existe." };
   }
 
   const supabase = await createSupabaseServerClient();
   const { error, count } = await supabase
     .from("avisos")
-    .update({ estado }, { count: "exact" })
+    .update({ estado: status }, { count: "exact" })
     .eq("id", id)
     .eq("user_id", user.id);
 
@@ -170,31 +170,31 @@ export async function cambiarEstadoAviso(
     return { error: "Ese aviso no existe o no es tuyo." };
   }
 
-  revalidarAvisos(id);
+  revalidatePosts(id);
   return { ok: true };
 }
 
 /* -------------------------------------------------------------------------- */
-/* Eliminar                                                                   */
+/* Delete                                                                     */
 /* -------------------------------------------------------------------------- */
 
-export async function eliminarAviso(id: string): Promise<AccionSimpleState> {
-  const user = await requerirUsuario("/mis-avisos");
+export async function deletePost(id: string): Promise<SimpleActionState> {
+  const user = await requireUser("/mis-avisos");
 
-  if (!esUuid(id)) {
+  if (!isUuid(id)) {
     return { error: "El aviso no existe." };
   }
 
   const supabase = await createSupabaseServerClient();
 
-  const { data: previo } = await supabase
+  const { data: previous } = await supabase
     .from("avisos")
     .select("imagen_url")
     .eq("id", id)
     .eq("user_id", user.id)
     .maybeSingle();
 
-  if (!previo) {
+  if (!previous) {
     return { error: "Ese aviso no existe o no es tuyo." };
   }
 
@@ -208,8 +208,8 @@ export async function eliminarAviso(id: string): Promise<AccionSimpleState> {
     return { error: error.message };
   }
 
-  await borrarImagenSiEsPropia(previo.imagen_url);
+  await deleteImageIfOwned(previous.imagen_url);
 
-  revalidarAvisos(id);
+  revalidatePosts(id);
   return { ok: true };
 }

@@ -1,15 +1,15 @@
 import type { ComponentType, SVGProps } from "react";
 
 /**
- * Iconos de marca en estilo lineal.
+ * Brand icons in line style.
  *
- * Lucide v1 sacó los iconos de marca del paquete (`Youtube`, `Instagram`, etc.)
- * por temas de licencia de los logos, así que los dibujamos acá con los mismos
- * atributos que el resto: viewBox 24, `currentColor`, trazo redondeado.
- * Los paths vienen de Lucide v0 (licencia ISC).
+ * Lucide v1 removed brand icons from the package (`Youtube`, `Instagram`, etc.)
+ * over logo licensing, so we draw them here with the same attributes as the
+ * rest: viewBox 24, `currentColor`, rounded stroke.
+ * The paths come from Lucide v0 (ISC license).
  */
 
-export type IconoLineal = ComponentType<
+export type LineIcon = ComponentType<
   SVGProps<SVGSVGElement> & { strokeWidth?: number | string }
 >;
 

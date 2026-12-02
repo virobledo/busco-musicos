@@ -5,22 +5,22 @@ import { createServerClient } from "@supabase/ssr";
 import { env } from "@/lib/env";
 import type { Database } from "@/types/database";
 
-/** Rutas que requieren sesión. Todo lo demás es público. */
-const RUTAS_PRIVADAS = ["/avisos/nuevo", "/mis-avisos"];
+/** Routes that require a session. Everything else is public. */
+const PRIVATE_ROUTES = ["/avisos/nuevo", "/mis-avisos"];
 
-function esRutaPrivada(pathname: string) {
+function isPrivateRoute(pathname: string) {
   return (
-    RUTAS_PRIVADAS.some(
-      (ruta) => pathname === ruta || pathname.startsWith(`${ruta}/`),
+    PRIVATE_ROUTES.some(
+      (route) => pathname === route || pathname.startsWith(`${route}/`),
     ) || /^\/avisos\/[^/]+\/editar$/.test(pathname)
   );
 }
 
 /**
- * Refresca el token de sesión en cada request y lo reescribe en las cookies.
+ * Refreshes the session token on every request and rewrites it into the cookies.
  *
- * Sin esto, los Server Components terminarían leyendo un access token vencido
- * (no pueden escribir cookies para renovarlo por su cuenta).
+ * Without this, Server Components would end up reading an expired access token
+ * (they can't write cookies to renew it themselves).
  */
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -46,15 +46,15 @@ export async function updateSession(request: NextRequest) {
     },
   );
 
-  // IMPORTANTE: `getUser()` valida el token contra el servidor de Auth. No
-  // reemplazar por `getSession()`, que confía en la cookie sin verificarla.
+  // IMPORTANT: `getUser()` validates the token against the Auth server. Don't
+  // replace it with `getSession()`, which trusts the cookie without verifying it.
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
   const { pathname, search } = request.nextUrl;
 
-  if (!user && esRutaPrivada(pathname)) {
+  if (!user && isPrivateRoute(pathname)) {
     const login = request.nextUrl.clone();
     login.pathname = "/login";
     login.search = "";
