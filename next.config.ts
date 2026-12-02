@@ -36,6 +36,12 @@ function supabaseImagePattern() {
 const nextConfig: NextConfig = {
   images: {
     remotePatterns: supabaseImagePattern(),
+    localPatterns: [
+      {
+        pathname: '/assets/images/**',
+        search: '',
+      },
+    ],
   },
 };
 

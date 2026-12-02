@@ -234,7 +234,7 @@ export function AvisoForm({ userId, emailUsuario, aviso }: Props) {
       {/* ---------------------------------------------------------------- */}
       <Seccion
         titulo="Links"
-        descripcion="Sumá material para que se entienda de qué va el proyecto. Los que dejes vacíos no se muestran."
+        descripcion="Sumá material para que se entienda de qué va el proyecto."
       >
         <div className="grid gap-5 sm:grid-cols-2">
           <Field
