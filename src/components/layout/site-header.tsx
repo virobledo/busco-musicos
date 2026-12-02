@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { AudioLines } from "lucide-react";
+import { AudioLines, LayoutGrid } from "lucide-react";
 
 import { Container } from "@/components/layout/container";
+import { buttonStyles } from "@/components/ui/button";
 import { UserMenu } from "@/features/auth/components/user-menu";
 
 function UserMenuFallback() {
@@ -27,10 +28,22 @@ export function SiteHeader() {
           </span>
         </Link>
 
-        {/* The session is read per request; Suspense keeps it from blocking the header. */}
-        <Suspense fallback={<UserMenuFallback />}>
-          <UserMenu />
-        </Suspense>
+        <nav aria-label="Principal" className="flex items-center gap-2">
+          {/* Public listing: outside the Suspense, visible with or without a session. */}
+          <Link
+            href="/"
+            aria-label="Avisos"
+            className={buttonStyles({ variant: "ghost", size: "sm" })}
+          >
+            <LayoutGrid aria-hidden="true" className="size-4" />
+            <span className="hidden sm:inline">Avisos</span>
+          </Link>
+
+          {/* The session is read per request; Suspense keeps it from blocking the header. */}
+          <Suspense fallback={<UserMenuFallback />}>
+            <UserMenu />
+          </Suspense>
+        </nav>
       </Container>
     </header>
   );
