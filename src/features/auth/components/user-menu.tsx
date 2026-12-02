@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { LayoutList, LogOut, Plus } from "lucide-react";
 
+import { NavLink } from "@/components/layout/nav-link";
 import { Button, buttonStyles } from "@/components/ui/button";
 
 import { signOut } from "../actions";
@@ -36,13 +37,10 @@ export async function UserMenu() {
 
   return (
     <div className="flex items-center gap-2">
-      <Link
-        href="/mis-avisos"
-        className={buttonStyles({ variant: "ghost", size: "sm" })}
-      >
+      <NavLink href="/mis-avisos" aria-label="Mis avisos">
         <LayoutList aria-hidden="true" className="size-4" />
         <span className="hidden sm:inline">Mis avisos</span>
-      </Link>
+      </NavLink>
 
       <Link
         href="/avisos/nuevo"

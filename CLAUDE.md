@@ -48,6 +48,12 @@ Dos reglas, según quién lo lee:
 - Los tokens de color `busco` / `ofrezco` (CSS y `BadgeTone`) también quedan así:
   son nombres de marca del diseño.
 
+## Preferencias de código
+
+- No agregues comentarios obvios ni que repitan lo que hace el código.
+- Comentá solo lógica no evidente o decisiones importantes.
+- No borres ni reescribas comentarios existentes salvo que te lo pida.
+
 ## Arquitectura
 
 ### Next.js 16 · lo que cambió respecto de versiones previas
