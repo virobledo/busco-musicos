@@ -52,6 +52,8 @@ const ROUTES: { url: string; route: string }[] = [
   { url: "/avisos/:id", route: "/posts/:id" },
   { url: "/mis-avisos", route: "/my-posts" },
   { url: "/registro", route: "/signup" },
+  { url: "/recuperar", route: "/forgot-password" },
+  { url: "/nueva-contrasena", route: "/reset-password" },
   { url: "/auth/confirmar", route: "/auth/confirm" },
 ];
 

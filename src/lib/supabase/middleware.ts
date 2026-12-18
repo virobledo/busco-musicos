@@ -6,7 +6,7 @@ import { env } from "@/lib/env";
 import type { Database } from "@/types/database";
 
 /** Routes that require a session. Everything else is public. */
-const PRIVATE_ROUTES = ["/avisos/nuevo", "/mis-avisos"];
+const PRIVATE_ROUTES = ["/avisos/nuevo", "/mis-avisos", "/nueva-contrasena"];
 
 function isPrivateRoute(pathname: string) {
   return (

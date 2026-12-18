@@ -6,7 +6,12 @@ import { redirect } from "next/navigation";
 import { env } from "@/lib/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-import { credentialsSchema, safeInternalPath } from "./schemas";
+import {
+  credentialsSchema,
+  emailSchema,
+  newPasswordSchema,
+  safeInternalPath,
+} from "./schemas";
 import type { AuthState } from "./state";
 
 /** Translates Supabase Auth errors into user-facing messages in Spanish. */
@@ -26,6 +31,8 @@ function errorMessage(code: string | undefined, fallback: string) {
       return "Demasiados intentos. Esperá un momento y volvé a probar.";
     case "signup_disabled":
       return "El registro está deshabilitado en este momento.";
+    case "same_password":
+      return "La nueva contraseña tiene que ser distinta de la anterior.";
     default:
       return fallback;
   }
@@ -121,6 +128,80 @@ export async function signUp(
 
   revalidatePath("/", "layout");
   redirect(destination);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Password reset                                                             */
+/* -------------------------------------------------------------------------- */
+
+const RATE_LIMIT_CODES = new Set([
+  "over_email_send_rate_limit",
+  "over_request_rate_limit",
+]);
+
+/**
+ * Always answers with the same notice, whether the account exists or not, so
+ * the form can't be used to find out which emails are registered.
+ */
+export async function requestPasswordReset(
+  _prevState: AuthState,
+  formData: FormData,
+): Promise<AuthState> {
+  const email = String(formData.get("email") ?? "");
+  const parsed = emailSchema.safeParse(email);
+
+  if (!parsed.success) {
+    return {
+      error: parsed.error.issues[0]?.message ?? "Revisá el email ingresado.",
+      email,
+    };
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(parsed.data, {
+    redirectTo: `${env.NEXT_PUBLIC_SITE_URL}/auth/confirmar?next=${encodeURIComponent("/nueva-contrasena")}`,
+  });
+
+  if (error && error.code && RATE_LIMIT_CODES.has(error.code)) {
+    return { error: errorMessage(error.code, ""), email };
+  }
+
+  return {
+    notice:
+      "Si hay una cuenta con ese email, te mandamos un link para elegir una contraseña nueva. Revisá tu casilla (y el spam).",
+    email,
+  };
+}
+
+/** Runs with the recovery session `/auth/confirmar` created from the email link. */
+export async function updatePassword(
+  _prevState: AuthState,
+  formData: FormData,
+): Promise<AuthState> {
+  const parsed = newPasswordSchema.safeParse({
+    password: formData.get("password"),
+    password_confirmacion: formData.get("password_confirmacion"),
+  });
+
+  if (!parsed.success) {
+    return {
+      error: parsed.error.issues[0]?.message ?? "Revisá los datos ingresados.",
+    };
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.auth.updateUser({
+    password: parsed.data.password,
+  });
+
+  if (error) {
+    return {
+      error: errorMessage(error.code, "No pudimos cambiar la contraseña."),
+    };
+  }
+
+  revalidatePath("/", "layout");
+  redirect("/mis-avisos");
 }
 
 /* -------------------------------------------------------------------------- */

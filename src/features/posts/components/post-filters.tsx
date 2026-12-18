@@ -8,15 +8,20 @@ import { LoaderCircle, Search, X } from "lucide-react";
 import { Input, Select } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
 
-import { INSTRUMENTS, MUSIC_GENRES, POST_TYPES } from "../constants";
+import {
+  INSTRUMENTS,
+  LOCATION_GROUPS,
+  MUSIC_GENRES,
+  POST_TYPES,
+} from "../constants";
 import type { PostFilters as PostFiltersValues } from "../types";
 
 type Props = {
   /** Current values, already normalized by the server. */
   values: PostFiltersValues;
-  /** Locations already present in active posts, for the datalist. */
-  locations: string[];
-  /** Result count, shown next to the filters. */
+  /** Posts actually rendered (capped by `POSTS_PER_PAGE`). */
+  shown: number;
+  /** Every post matching the filters. */
   total: number;
 };
 
@@ -26,7 +31,7 @@ const DEBOUNCE_MS = 350;
  * Public listing filters. The input `name`s are the search param keys, which
  * stay in Spanish because they are visible in the URL (`?tipo=`, `?genero=`…).
  */
-export function PostFilters({ values, total }: Props) {
+export function PostFilters({ values, shown, total }: Props) {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const [isPending, startTransition] = useTransition();
@@ -108,8 +113,8 @@ export function PostFilters({ values, total }: Props) {
       </fieldset>
 
       {/* --- Remaining filters --- */}
-      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="relative lg:col-span-2">
+      <div className="mt-4 grid gap-3 sm:grid-cols-3">
+        <div className="relative sm:col-span-3">
           <Search
             aria-hidden="true"
             className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ink-soft"
@@ -127,6 +132,7 @@ export function PostFilters({ values, total }: Props) {
         </div>
 
         <Select
+          key={values.instrument ?? ""}
           name="instrumento"
           defaultValue={values.instrument ?? ""}
           aria-label="Filtrar por instrumento"
@@ -148,6 +154,7 @@ export function PostFilters({ values, total }: Props) {
         </Select>
 
         <Select
+          key={values.genre ?? ""}
           name="genero"
           defaultValue={values.genre ?? ""}
           aria-label="Filtrar por género musical"
@@ -167,15 +174,24 @@ export function PostFilters({ values, total }: Props) {
           ) : null}
         </Select>
 
-        <div className="sm:col-span-2 lg:col-span-4">
-          <Input
-            name="ubicacion"
-            defaultValue={values.location ?? ""}
-            placeholder="Ciudad o zona (ej: Rosario, Zona Oeste…)"
-            aria-label="Filtrar por ubicación"
-            onBlur={() => apply(formRef.current)}
-          />
-        </div>
+        <Select
+          key={values.location ?? ""}
+          name="ubicacion"
+          defaultValue={values.location ?? ""}
+          aria-label="Filtrar por ubicación"
+          onChange={() => apply(formRef.current)}
+        >
+          <option value="">Todas las ubicaciones</option>
+          {LOCATION_GROUPS.map((group) => (
+            <optgroup key={group.label} label={group.label}>
+              {group.options.map((location) => (
+                <option key={location} value={location}>
+                  {location}
+                </option>
+              ))}
+            </optgroup>
+          ))}
+        </Select>
       </div>
 
       {/* --- Footer: counter + clear + submit for no-JS --- */}
@@ -185,6 +201,7 @@ export function PostFilters({ values, total }: Props) {
             <LoaderCircle aria-hidden="true" className="size-3.5 animate-spin" />
           ) : null}
           <span>
+            {shown < total ? `Mostrando ${shown} de ` : null}
             {total} {total === 1 ? "aviso" : "avisos"}
           </span>
         </p>

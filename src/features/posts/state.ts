@@ -23,3 +23,5 @@ export type SimpleActionState = {
   error?: string;
   ok?: boolean;
 };
+
+export type RevealEmailState = { email: string } | { error: string };

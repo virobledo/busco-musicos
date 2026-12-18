@@ -6,7 +6,8 @@ import { safeInternalPath } from "@/features/auth/schemas";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 /**
- * Target of the email confirmation link Supabase sends.
+ * Target of the links Supabase sends by email: signup confirmation and
+ * password recovery (`?next=/nueva-contrasena`).
  *
  * Only needed if Authentication → Email → "Confirm email" is on in the
  * dashboard. If it's off (the convenient setting for development), `signUp`
@@ -21,18 +22,24 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
 
+  const code = searchParams.get("code");
   const token_hash = searchParams.get("token_hash");
   const type = searchParams.get("type") as EmailOtpType | null;
   const next = safeInternalPath(searchParams.get("next"), "/mis-avisos");
 
-  if (!token_hash || !type) {
+  if (!code && (!token_hash || !type)) {
     return NextResponse.redirect(
       new URL("/login?error=link_invalido", request.url),
     );
   }
 
+  // Supabase's default email templates use the PKCE flow and come back with
+  // `?code=`; custom templates built on `{{ .TokenHash }}` come back with
+  // `?token_hash=&type=`. Both are accepted.
   const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.auth.verifyOtp({ token_hash, type });
+  const { error } = code
+    ? await supabase.auth.exchangeCodeForSession(code)
+    : await supabase.auth.verifyOtp({ token_hash: token_hash!, type: type! });
 
   if (error) {
     return NextResponse.redirect(

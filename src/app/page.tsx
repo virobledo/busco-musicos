@@ -8,7 +8,7 @@ import { buttonStyles } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PostCard } from "@/features/posts/components/post-card";
 import { PostFilters } from "@/features/posts/components/post-filters";
-import { listLocations, listPosts } from "@/features/posts/queries";
+import { listPosts } from "@/features/posts/queries";
 import {
   filtersFromSearchParams,
   type RawSearchParams,
@@ -64,17 +64,14 @@ function GridSkeleton() {
 async function PostListing({ searchParams }: Props) {
   const filters = filtersFromSearchParams(await searchParams);
 
-  const [posts, locations] = await Promise.all([
-    listPosts(filters),
-    listLocations(),
-  ]);
+  const { posts, total } = await listPosts(filters);
 
   return (
     <>
       <PostFilters
         values={filters}
-        locations={locations}
-        total={posts.length}
+        shown={posts.length}
+        total={total}
       />
 
       <div className="mt-8">

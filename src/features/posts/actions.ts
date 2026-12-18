@@ -15,7 +15,11 @@ import {
   postSchema,
   valuesFromFormData,
 } from "./schemas";
-import type { PostFormState, SimpleActionState } from "./state";
+import type {
+  PostFormState,
+  RevealEmailState,
+  SimpleActionState,
+} from "./state";
 import { requireUser } from "../auth/queries";
 
 /**
@@ -177,6 +181,34 @@ export async function changePostStatus(
 
   revalidatePosts(id);
   return { ok: true };
+}
+
+/* -------------------------------------------------------------------------- */
+/* Reveal contact email                                                       */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * The contact email is never rendered in the detail page's HTML, so scrapers
+ * don't harvest it; it's fetched on click instead. Public, no session needed:
+ * RLS already hides paused or closed posts from anyone but the owner.
+ */
+export async function revealContactEmail(id: string): Promise<RevealEmailState> {
+  if (!isUuid(id)) {
+    return { error: "El aviso no existe." };
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("avisos")
+    .select("contacto_email")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (error || !data) {
+    return { error: "No pudimos traer el email. Probá de nuevo en un momento." };
+  }
+
+  return { email: data.contacto_email };
 }
 
 /* -------------------------------------------------------------------------- */

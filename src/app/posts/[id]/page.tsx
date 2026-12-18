@@ -6,7 +6,6 @@ import type { Metadata } from "next";
 import {
   ArrowLeft,
   CalendarDays,
-  Mail,
   MapPin,
   MessageCircle,
   Music2,
@@ -23,6 +22,8 @@ import {
   StatusBadge,
   TypeBadge,
 } from "@/features/posts/components/post-badges";
+import { ContactEmailButton } from "@/features/posts/components/contact-email-button";
+import { ShareButton } from "@/features/posts/components/share-button";
 import { SocialLinks } from "@/features/posts/components/social-links";
 import { getPost } from "@/features/posts/queries";
 import { getCurrentUser } from "@/features/auth/queries";
@@ -68,16 +69,11 @@ function Contact({ post }: { post: Post }) {
         <p className="mt-1 text-sm text-ink-soft">{post.contacto_nombre}</p>
       </CardHeader>
       <CardBody className="space-y-3">
-        <a
-          href={`mailto:${post.contacto_email}?subject=${subject}`}
-          className={buttonStyles({
-            variant: post.tipo === "busco_musico" ? "primary" : "ofrezco",
-            className: "w-full",
-          })}
-        >
-          <Mail aria-hidden="true" className="size-4" />
-          Escribir un mail
-        </a>
+        <ContactEmailButton
+          postId={post.id}
+          subject={subject}
+          variant={post.tipo === "busco_musico" ? "primary" : "ofrezco"}
+        />
 
         {post.contacto_telefono ? (
           <a
@@ -91,20 +87,15 @@ function Contact({ post }: { post: Post }) {
           </a>
         ) : null}
 
-        <dl className="space-y-2 border-t border-line pt-4 text-sm">
-          <div className="flex items-center gap-2 text-ink-soft">
-            <Mail aria-hidden="true" className="size-4 shrink-0" strokeWidth={1.75} />
-            <dt className="sr-only">Email</dt>
-            <dd className="truncate">{post.contacto_email}</dd>
-          </div>
-          {post.contacto_telefono ? (
+        {post.contacto_telefono ? (
+          <dl className="border-t border-line pt-4 text-sm">
             <div className="flex items-center gap-2 text-ink-soft">
               <Phone aria-hidden="true" className="size-4 shrink-0" strokeWidth={1.75} />
               <dt className="sr-only">Teléfono</dt>
               <dd>{post.contacto_telefono}</dd>
             </div>
-          ) : null}
-        </dl>
+          </dl>
+        ) : null}
       </CardBody>
     </Card>
   );
@@ -127,13 +118,16 @@ export default async function PostPage({ params, searchParams }: Props) {
 
   return (
     <Container className="py-8 sm:py-12">
-      <Link
-        href="/"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-soft transition-colors hover:text-ink"
-      >
-        <ArrowLeft aria-hidden="true" className="size-4" />
-        Volver a los avisos
-      </Link>
+      <div className="flex items-center justify-between gap-4">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-soft transition-colors hover:text-ink"
+        >
+          <ArrowLeft aria-hidden="true" className="size-4" />
+          Volver a los avisos
+        </Link>
+        <ShareButton title={post.titulo} />
+      </div>
 
       {justPublished ? (
         <Alert tone="success" className="mt-6">

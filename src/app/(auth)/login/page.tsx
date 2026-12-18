@@ -11,9 +11,8 @@ type Props = {
 
 /** Errors `/auth/confirmar` can return (the keys travel in the URL). */
 const ERRORS: Record<string, string> = {
-  link_invalido: "El link de confirmación no es válido.",
-  link_vencido:
-    "El link de confirmación venció o ya se usó. Pedí uno nuevo registrándote otra vez.",
+  link_invalido: "El link no es válido.",
+  link_vencido: "El link venció o ya se usó. Pedí uno nuevo.",
 };
 
 export const metadata: Metadata = {

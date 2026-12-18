@@ -83,6 +83,17 @@ export function AuthForm({
         />
       </Field>
 
+      {mode === "login" ? (
+        <p className="-mt-2 text-right text-sm">
+          <Link
+            href="/recuperar"
+            className="font-medium text-ink-soft underline-offset-4 hover:text-ink hover:underline"
+          >
+            ¿Te olvidaste la contraseña?
+          </Link>
+        </p>
+      ) : null}
+
       {mode === "signup" ? (
         <Field htmlFor="password_confirmacion" label="Repetir contraseña">
           <Input

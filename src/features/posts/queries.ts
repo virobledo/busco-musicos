@@ -22,12 +22,13 @@ import {
  */
 export async function listPosts(
   filters: PostFilters = {},
-): Promise<PostListItem[]> {
+): Promise<{ posts: PostListItem[]; total: number }> {
   const supabase = await createSupabaseServerClient();
 
+  // `count: "exact"` counts every match, not just the page capped by `limit`.
   let query = supabase
     .from("avisos")
-    .select(LIST_COLUMNS)
+    .select(LIST_COLUMNS, { count: "exact" })
     .eq("estado", "activo")
     .order("created_at", { ascending: false })
     .limit(POSTS_PER_PAGE);
@@ -43,7 +44,7 @@ export async function listPosts(
     query = query.ilike("genero_musical", filters.genre);
   }
   if (filters.location) {
-    query = query.ilike("ubicacion", `%${filters.location}%`);
+    query = query.eq("ubicacion", filters.location);
   }
   if (filters.q) {
     query = query.or(
@@ -51,35 +52,14 @@ export async function listPosts(
     );
   }
 
-  const { data, error } = await query;
+  const { data, count, error } = await query;
 
   if (error) {
     throw new Error(`No pudimos traer los avisos: ${error.message}`);
   }
 
-  return data ?? [];
-}
-
-/**
- * Locations already used in active posts, to suggest them in the filter.
- * PostgREST doesn't expose `DISTINCT`, so we dedupe here over a bounded
- * sample.
- */
-export async function listLocations(): Promise<string[]> {
-  const supabase = await createSupabaseServerClient();
-
-  const { data, error } = await supabase
-    .from("avisos")
-    .select("ubicacion")
-    .eq("estado", "activo")
-    .order("created_at", { ascending: false })
-    .limit(300);
-
-  if (error || !data) return [];
-
-  return [...new Set(data.map((row) => row.ubicacion))].sort((a, b) =>
-    a.localeCompare(b, "es"),
-  );
+  const posts = data ?? [];
+  return { posts, total: count ?? posts.length };
 }
 
 /* -------------------------------------------------------------------------- */

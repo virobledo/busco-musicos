@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import type { PostType } from "@/types/database";
 
+import { LOCATIONS } from "./constants";
 import type { PostFilters } from "./types";
 
 /* -------------------------------------------------------------------------- */
@@ -66,10 +67,7 @@ export const postSchema = z.object({
     .min(2, "Indicá el género musical.")
     .max(60, "El género no puede superar los 60 caracteres."),
 
-  ubicacion: z
-    .string()
-    .min(2, "Indicá la ciudad o zona.")
-    .max(120, "La ubicación no puede superar los 120 caracteres."),
+  ubicacion: z.enum(LOCATIONS, "Elegí una ubicación de la lista."),
 
   imagen_url: optionalUrl("La imagen no se subió correctamente."),
   youtube_url: optionalUrl("El link de YouTube no es una URL válida."),
@@ -166,6 +164,7 @@ export function errorsByField(error: z.ZodError): Record<string, string> {
 /* -------------------------------------------------------------------------- */
 
 const VALID_TYPES = new Set<string>(["busco_musico", "me_ofrezco"]);
+const VALID_LOCATIONS = new Set<string>(LOCATIONS);
 
 /**
  * Characters that break PostgREST's `?or=` syntax and `ilike` patterns.
@@ -189,14 +188,14 @@ export function filtersFromSearchParams(params: RawSearchParams): PostFilters {
   const type = firstValue(params.tipo);
   const instrument = sanitizeSearchText(firstValue(params.instrumento));
   const genre = sanitizeSearchText(firstValue(params.genero));
-  const location = sanitizeSearchText(firstValue(params.ubicacion));
+  const location = firstValue(params.ubicacion);
   const q = sanitizeSearchText(firstValue(params.q)).slice(0, 80);
 
   return {
     type: VALID_TYPES.has(type) ? (type as PostType) : undefined,
     instrument: instrument.slice(0, 60) || undefined,
     genre: genre.slice(0, 60) || undefined,
-    location: location.slice(0, 120) || undefined,
+    location: VALID_LOCATIONS.has(location) ? location : undefined,
     q: q || undefined,
   };
 }

@@ -123,6 +123,49 @@ export const MUSIC_GENRES = [
   "Covers / Fiestas",
 ] as const;
 
+/**
+ * Closed list of locations: one per province, except Buenos Aires, which is
+ * split into the capital and the three suburban belts. Free text made the
+ * filter unreliable ("bs as" vs "Buenos Aires"); the DB column is still `text`.
+ */
+export const LOCATION_GROUPS = [
+  {
+    label: "Buenos Aires",
+    options: ["CABA", "GBA Norte", "GBA Oeste", "GBA Sur"],
+  },
+  {
+    label: "Provincias",
+    options: [
+      "Catamarca",
+      "Chaco",
+      "Chubut",
+      "Córdoba",
+      "Corrientes",
+      "Entre Ríos",
+      "Formosa",
+      "Jujuy",
+      "La Pampa",
+      "La Rioja",
+      "Mendoza",
+      "Misiones",
+      "Neuquén",
+      "Río Negro",
+      "Salta",
+      "San Juan",
+      "San Luis",
+      "Santa Cruz",
+      "Santa Fe",
+      "Santiago del Estero",
+      "Tierra del Fuego",
+      "Tucumán",
+    ],
+  },
+] as const;
+
+export const LOCATIONS = LOCATION_GROUPS.flatMap((group) => group.options);
+
+export type Location = (typeof LOCATIONS)[number];
+
 /** Maximum number of posts the public listing returns. */
 export const POSTS_PER_PAGE = 24;
 

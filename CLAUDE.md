@@ -199,5 +199,5 @@ Si cambiás el schema, actualizalo (o regeneralo:
 - **`Could not find the table 'public.avisos'`.** Faltan las migraciones (paso 2 del README).
 - **Alias de imports:** `@/*` → `./src/*`.
 - Deuda conocida (paginación por `offset` que corta en 24, taxonomías de texto libre
-  donde `ilike` no matchea acentos, falta reset de contraseña, imágenes huérfanas):
+  donde `ilike` no matchea acentos, imágenes huérfanas):
   documentada al final de `README.md`.

@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useActionState } from "react";
 
-import { LoaderCircle } from "lucide-react";
+import { LoaderCircle, Music2, Tag } from "lucide-react";
 
 import { Alert } from "@/components/ui/alert";
 import { Button, buttonStyles } from "@/components/ui/button";
+import { Combobox } from "@/components/ui/combobox";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
 
@@ -14,6 +15,8 @@ import { createPost, updatePost } from "../actions";
 import { initialPostFormState, type PostFormState } from "../state";
 import {
   INSTRUMENTS,
+  LOCATION_GROUPS,
+  LOCATIONS,
   MUSIC_GENRES,
   POST_STATUS_HELP,
   POST_STATUS_LABEL,
@@ -67,6 +70,13 @@ export function PostForm({ userId, userEmail, post }: Props) {
   const v = (field: keyof PostFormValues) =>
     state.values?.[field] ?? base[field];
   const err = (field: string) => state.errors?.[field];
+
+  // Posts created before the closed list have free-text locations ("Villa Crespo, CABA").
+  const currentLocation = v("ubicacion");
+  const legacyLocation =
+    currentLocation && !(LOCATIONS as readonly string[]).includes(currentLocation)
+      ? currentLocation
+      : null;
 
   return (
     <form action={formAction} className="space-y-10">
@@ -164,21 +174,17 @@ export function PostForm({ userId, userEmail, post }: Props) {
             error={err("instrumento")}
             hint="Elegí uno de la lista o escribí el tuyo."
           >
-            <Input
+            <Combobox
               id="instrumento"
               name="instrumento"
-              list="instrumentos-sugeridos"
+              options={INSTRUMENTS}
+              icon={Music2}
               defaultValue={v("instrumento")}
               maxLength={60}
               required
               invalid={Boolean(err("instrumento"))}
               placeholder="Ej: Batería"
             />
-            <datalist id="instrumentos-sugeridos">
-              {INSTRUMENTS.map((instrument) => (
-                <option key={instrument} value={instrument} />
-              ))}
-            </datalist>
           </Field>
 
           <Field
@@ -187,21 +193,17 @@ export function PostForm({ userId, userEmail, post }: Props) {
             error={err("genero_musical")}
             hint="Elegí uno de la lista o escribí el tuyo."
           >
-            <Input
+            <Combobox
               id="genero_musical"
               name="genero_musical"
-              list="generos-sugeridos"
+              options={MUSIC_GENRES}
+              icon={Tag}
               defaultValue={v("genero_musical")}
               maxLength={60}
               required
               invalid={Boolean(err("genero_musical"))}
               placeholder="Ej: Rock"
             />
-            <datalist id="generos-sugeridos">
-              {MUSIC_GENRES.map((genre) => (
-                <option key={genre} value={genre} />
-              ))}
-            </datalist>
           </Field>
         </div>
 
@@ -209,17 +211,30 @@ export function PostForm({ userId, userEmail, post }: Props) {
           htmlFor="ubicacion"
           label="Ubicación"
           error={err("ubicacion")}
-          hint="Ciudad, barrio o zona donde se ensaya o se toca."
+          hint={
+            legacyLocation
+              ? `Antes decía "${legacyLocation}". Elegí la zona que corresponda.`
+              : "Provincia, o zona si es en Buenos Aires."
+          }
         >
-          <Input
+          <Select
             id="ubicacion"
             name="ubicacion"
-            defaultValue={v("ubicacion")}
-            maxLength={120}
+            defaultValue={legacyLocation ? "" : v("ubicacion")}
             required
             invalid={Boolean(err("ubicacion"))}
-            placeholder="Ej: CABA, Villa Crespo"
-          />
+          >
+            <option value="">Elegí una ubicación</option>
+            {LOCATION_GROUPS.map((group) => (
+              <optgroup key={group.label} label={group.label}>
+                {group.options.map((location) => (
+                  <option key={location} value={location}>
+                    {location}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </Select>
         </Field>
 
         <ImageUpload

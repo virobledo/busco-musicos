@@ -52,15 +52,21 @@ En el **SQL Editor** de Supabase, ejecutá en este orden:
    triggers, índices y políticas de RLS.
 2. `supabase/migrations/20260915120100_storage_avisos_imagenes.sql` — bucket
    `avisos-imagenes` para las portadas, con sus políticas.
+3. `supabase/migrations/20261218120000_ubicacion_lista_cerrada.sql` — pasa las
+   ubicaciones de texto libre a la lista cerrada (provincias + CABA/GBA). Solo
+   hace falta si ya tenías avisos cargados.
 
 ### 4. Configurar Auth
 
 En **Authentication → Providers → Email**, dejalo habilitado.
 
 Para desarrollo conviene desactivar **"Confirm email"**: así el registro te deja
-logueado al toque. Si lo dejás activo, agregá
-`http://localhost:3000/auth/confirmar` en **Authentication → URL Configuration →
-Redirect URLs**.
+logueado al toque.
+
+En **Authentication → URL Configuration → Redirect URLs** agregá
+`http://localhost:3000/auth/confirmar**` (el `**` cubre el `?next=`). Hace falta
+para el link de recuperar contraseña aunque "Confirm email" esté apagado, y para
+la confirmación de registro si está prendido.
 
 ### 5. Variables de entorno
 
@@ -147,7 +153,6 @@ evalúa una sola vez al arrancar. Si cambiaste esa variable, reiniciá `npm run 
 - **Paginación:** el listado corta en 24 avisos.
 - **Taxonomías libres:** instrumento y género son texto libre con sugerencias, y
   el filtro no matchea acentos ("Batería" ≠ "bateria").
-- **Sin recuperación de contraseña.**
 - **Imágenes huérfanas:** si se sube una portada y se abandona el formulario, el
   archivo queda en el bucket.
 - **Sin mensajería interna:** el contacto es por los datos que deja cada aviso.
