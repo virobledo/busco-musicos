@@ -25,6 +25,7 @@ export type PostRow = {
   instrumento: string;
   genero_musical: string;
   ubicacion: string;
+  ciudad_barrio: string | null;
   imagen_url: string | null;
   youtube_url: string | null;
   instagram_url: string | null;
@@ -40,9 +41,10 @@ export type PostRow = {
 /** INSERT payload: anything with a DB default is optional here. */
 export type PostInsert = Omit<
   PostRow,
-  "id" | "estado" | "created_at" | "updated_at"
+  "id" | "ciudad_barrio" | "estado" | "created_at" | "updated_at"
 > & {
   id?: string;
+  ciudad_barrio?: string | null;
   estado?: PostStatus;
   created_at?: string;
   updated_at?: string;

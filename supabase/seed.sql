@@ -39,7 +39,7 @@ begin
     and contacto_email like '%@ejemplo.test';
 
   insert into public.avisos (
-    user_id, tipo, titulo, descripcion, instrumento, genero_musical, ubicacion,
+    user_id, tipo, titulo, descripcion, instrumento, genero_musical, ubicacion, ciudad_barrio,
     youtube_url, instagram_url,
     contacto_nombre, contacto_email, contacto_telefono, estado
   )
@@ -52,6 +52,7 @@ begin
       'Batería',
       'Rock',
       'CABA',
+      'Villa Crespo',
       'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
       null,
       'Lucía Fernández',
@@ -67,6 +68,7 @@ begin
       'Bajo',
       'Funk',
       'GBA Sur',
+      'Lomas de Zamora',
       null,
       'https://instagram.com/ejemplo',
       'Martín Sosa',
@@ -82,6 +84,7 @@ begin
       'Bandoneón',
       'Tango',
       'CABA',
+      'San Telmo',
       null,
       null,
       'Ernesto Díaz',
@@ -97,6 +100,7 @@ begin
       'Voz',
       'Covers / Fiestas',
       'Santa Fe',
+      'Rosario',
       null,
       null,
       'Carolina Ruiz',
@@ -112,6 +116,7 @@ begin
       'Teclado',
       'Electrónica',
       'Córdoba',
+      'Córdoba Capital',
       null,
       null,
       'Pablo Giménez',

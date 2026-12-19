@@ -44,6 +44,7 @@ function initialValues(post?: Post, userEmail?: string): PostFormValues {
     instrumento: post?.instrumento ?? "",
     genero_musical: post?.genero_musical ?? "",
     ubicacion: post?.ubicacion ?? "",
+    ciudad_barrio: post?.ciudad_barrio ?? "",
     imagen_url: post?.imagen_url ?? "",
     youtube_url: post?.youtube_url ?? "",
     instagram_url: post?.instagram_url ?? "",
@@ -207,35 +208,54 @@ export function PostForm({ userId, userEmail, post }: Props) {
           </Field>
         </div>
 
-        <Field
-          htmlFor="ubicacion"
-          label="Ubicación"
-          error={err("ubicacion")}
-          hint={
-            legacyLocation
-              ? `Antes decía "${legacyLocation}". Elegí la zona que corresponda.`
-              : "Provincia, o zona si es en Buenos Aires."
-          }
-        >
-          <Select
-            id="ubicacion"
-            name="ubicacion"
-            defaultValue={legacyLocation ? "" : v("ubicacion")}
-            required
-            invalid={Boolean(err("ubicacion"))}
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field
+            htmlFor="ubicacion"
+            label="Ubicación"
+            error={err("ubicacion")}
+            hint={
+              legacyLocation
+                ? `Antes decía "${legacyLocation}". Elegí la zona que corresponda.`
+                : "Provincia, o zona si es en Buenos Aires."
+            }
           >
-            <option value="">Elegí una ubicación</option>
-            {LOCATION_GROUPS.map((group) => (
-              <optgroup key={group.label} label={group.label}>
-                {group.options.map((location) => (
-                  <option key={location} value={location}>
-                    {location}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          </Select>
-        </Field>
+            <Select
+              id="ubicacion"
+              name="ubicacion"
+              defaultValue={legacyLocation ? "" : v("ubicacion")}
+              required
+              invalid={Boolean(err("ubicacion"))}
+            >
+              <option value="">Elegí una ubicación</option>
+              {LOCATION_GROUPS.map((group) => (
+                <optgroup key={group.label} label={group.label}>
+                  {group.options.map((location) => (
+                    <option key={location} value={location}>
+                      {location}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </Select>
+          </Field>
+
+          <Field
+            htmlFor="ciudad_barrio"
+            label="Ciudad/Barrio"
+            optional
+            error={err("ciudad_barrio")}
+            hint="Para que se ubiquen mejor."
+          >
+            <Input
+              id="ciudad_barrio"
+              name="ciudad_barrio"
+              defaultValue={v("ciudad_barrio")}
+              maxLength={80}
+              invalid={Boolean(err("ciudad_barrio"))}
+              placeholder="Ej: Villa Crespo"
+            />
+          </Field>
+        </div>
 
         <ImageUpload
           userId={userId}

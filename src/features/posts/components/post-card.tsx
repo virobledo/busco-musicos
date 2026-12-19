@@ -5,6 +5,7 @@ import { AudioLines, MapPin, Music2 } from "lucide-react";
 
 import { cn, formatRelativeDate, truncate } from "@/lib/utils";
 
+import { formatLocation } from "../location";
 import type { PostListItem } from "../types";
 import { TypeBadge } from "./post-badges";
 
@@ -73,7 +74,7 @@ export function PostCard({ post }: { post: PostListItem }) {
             <div className="flex items-center gap-1.5">
               <dt className="sr-only">Ubicación</dt>
               <MapPin aria-hidden="true" className="size-4 shrink-0" strokeWidth={1.75} />
-              <dd>{post.ubicacion}</dd>
+              <dd>{formatLocation(post)}</dd>
             </div>
           </dl>
 

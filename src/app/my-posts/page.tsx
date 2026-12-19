@@ -13,6 +13,7 @@ import {
   TypeBadge,
 } from "@/features/posts/components/post-badges";
 import { POST_STATUS_HELP } from "@/features/posts/constants";
+import { formatLocation } from "@/features/posts/location";
 import { listMyPosts } from "@/features/posts/queries";
 import type { Post } from "@/features/posts/types";
 import { requireUser } from "@/features/auth/queries";
@@ -85,7 +86,7 @@ function MyPostRow({ post }: { post: Post }) {
             <div className="flex items-center gap-1.5">
               <MapPin aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
               <dt className="sr-only">Ubicación</dt>
-              <dd>{post.ubicacion}</dd>
+              <dd>{formatLocation(post)}</dd>
             </div>
             <div>
               <dt className="sr-only">Publicado</dt>

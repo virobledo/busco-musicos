@@ -69,6 +69,12 @@ export const postSchema = z.object({
 
   ubicacion: z.enum(LOCATIONS, "Elegí una ubicación de la lista."),
 
+  ciudad_barrio: z
+    .string()
+    .min(2, "La ciudad o barrio necesita al menos 2 caracteres.")
+    .max(80, "La ciudad o barrio no puede superar los 80 caracteres.")
+    .nullable(),
+
   imagen_url: optionalUrl("La imagen no se subió correctamente."),
   youtube_url: optionalUrl("El link de YouTube no es una URL válida."),
   instagram_url: optionalUrl("El link de Instagram no es una URL válida."),
@@ -103,6 +109,7 @@ export type PostFormValues = {
   instrumento: string;
   genero_musical: string;
   ubicacion: string;
+  ciudad_barrio: string;
   imagen_url: string;
   youtube_url: string;
   instagram_url: string;
@@ -122,6 +129,7 @@ export function postFromFormData(formData: FormData) {
     instrumento: required(formData.get("instrumento")),
     genero_musical: required(formData.get("genero_musical")),
     ubicacion: required(formData.get("ubicacion")),
+    ciudad_barrio: optional(formData.get("ciudad_barrio")),
     imagen_url: optional(formData.get("imagen_url")),
     youtube_url: optional(formData.get("youtube_url")),
     instagram_url: optional(formData.get("instagram_url")),
@@ -138,6 +146,7 @@ export function valuesFromFormData(formData: FormData): PostFormValues {
   const raw = postFromFormData(formData);
   return {
     ...raw,
+    ciudad_barrio: raw.ciudad_barrio ?? "",
     imagen_url: raw.imagen_url ?? "",
     youtube_url: raw.youtube_url ?? "",
     instagram_url: raw.instagram_url ?? "",

@@ -25,6 +25,7 @@ import {
 import { ContactEmailButton } from "@/features/posts/components/contact-email-button";
 import { ShareButton } from "@/features/posts/components/share-button";
 import { SocialLinks } from "@/features/posts/components/social-links";
+import { formatLocation } from "@/features/posts/location";
 import { getPost } from "@/features/posts/queries";
 import { getCurrentUser } from "@/features/auth/queries";
 import { formatDate, truncate } from "@/lib/utils";
@@ -188,7 +189,7 @@ export default async function PostPage({ params, searchParams }: Props) {
               <div className="flex items-center gap-1.5">
                 <MapPin aria-hidden="true" className="size-4" strokeWidth={1.75} />
                 <div className="sr-only">Ubicación</div>
-                <div>{post.ubicacion}</div>
+                <div>{formatLocation(post)}</div>
               </div>
               <div className="flex items-center gap-1.5">
                 <CalendarDays aria-hidden="true" className="size-4" strokeWidth={1.75} />

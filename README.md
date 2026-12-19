@@ -52,7 +52,9 @@ En el **SQL Editor** de Supabase, ejecutá en este orden:
    triggers, índices y políticas de RLS.
 2. `supabase/migrations/20260915120100_storage_avisos_imagenes.sql` — bucket
    `avisos-imagenes` para las portadas, con sus políticas.
-3. `supabase/migrations/20261218120000_ubicacion_lista_cerrada.sql` — pasa las
+3. `supabase/migrations/20261218110000_ciudad_barrio.sql` — columna opcional
+   `ciudad_barrio`. Va antes que la siguiente: rescata el barrio del texto libre.
+4. `supabase/migrations/20261218120000_ubicacion_lista_cerrada.sql` — pasa las
    ubicaciones de texto libre a la lista cerrada (provincias + CABA/GBA). Solo
    hace falta si ya tenías avisos cargados.
 
