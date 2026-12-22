@@ -12,6 +12,7 @@ import { changePostStatus, deletePost } from "../actions";
 
 type Props = {
   id: string;
+  slug: string;
   status: PostStatus;
 };
 
@@ -19,7 +20,7 @@ type Props = {
  * Actions for one of your own posts in the "Mis avisos" dashboard.
  * Deleting asks for inline confirmation instead of opening a `confirm()`.
  */
-export function PostActions({ id, status }: Props) {
+export function PostActions({ id, slug, status }: Props) {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
@@ -40,7 +41,7 @@ export function PostActions({ id, status }: Props) {
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-2">
         <Link
-          href={`/avisos/${id}/editar`}
+          href={`/avisos/${slug}/editar`}
           className={buttonStyles({ variant: "outline", size: "sm" })}
         >
           <SquarePen aria-hidden="true" className="size-4" />

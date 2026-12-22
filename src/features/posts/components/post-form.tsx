@@ -498,7 +498,7 @@ export function PostForm({ userId, userEmail, post }: Props) {
         {/* ---------------------------------------------------------------- */}
         <div className="flex flex-col-reverse items-stretch gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-end">
           <Link
-            href={editing ? `/avisos/${post!.id}` : "/"}
+            href={editing ? `/avisos/${post!.slug}` : "/"}
             className={buttonStyles({ variant: "outline" })}
           >
             Cancelar

@@ -11,11 +11,12 @@ export type Post = PostRow;
  * links for 24 posts nobody is going to read yet.
  */
 export const LIST_COLUMNS =
-  "id, tipo, titulo, descripcion, instrumento, genero_musical, ubicacion, ciudad_barrio, imagen_url, estado, created_at" as const;
+  "id, slug, tipo, titulo, descripcion, instrumento, genero_musical, ubicacion, ciudad_barrio, imagen_url, estado, created_at" as const;
 
 export type PostListItem = Pick<
   PostRow,
   | "id"
+  | "slug"
   | "tipo"
   | "titulo"
   | "descripcion"

@@ -1,7 +1,7 @@
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 import { POSTS_PER_PAGE } from "./constants";
-import { isUuid } from "./schemas";
+import { isSlug, isUuid } from "./schemas";
 import {
   LIST_COLUMNS,
   type Post,
@@ -72,15 +72,17 @@ export async function listPosts(
  * "Not visible" is decided by RLS: a paused or closed post returns `null` for
  * anyone who isn't the owner, without filtering here.
  */
-export async function getPost(id: string): Promise<Post | null> {
-  if (!isUuid(id)) return null;
+export async function getPost(param: string): Promise<Post | null> {
+  // Links from before slugs existed carry the UUID; the pages redirect those.
+  const column = isUuid(param) ? "id" : isSlug(param) ? "slug" : null;
+  if (!column) return null;
 
   const supabase = await createSupabaseServerClient();
 
   const { data, error } = await supabase
     .from("avisos")
     .select("*")
-    .eq("id", id)
+    .eq(column, param)
     .maybeSingle();
 
   if (error) {

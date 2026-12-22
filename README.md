@@ -57,6 +57,9 @@ En el **SQL Editor** de Supabase, ejecutá en este orden:
 4. `supabase/migrations/20261218120000_ubicacion_lista_cerrada.sql` — pasa las
    ubicaciones de texto libre a la lista cerrada (provincias + CABA/GBA). Solo
    hace falta si ya tenías avisos cargados.
+5. `supabase/migrations/20261222120000_avisos_slug.sql` — columna `slug` para las
+   URLs amigables (`/avisos/banda-busca-baterista`). La genera la base desde el
+   título.
 
 ### 4. Configurar Auth
 

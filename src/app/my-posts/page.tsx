@@ -70,7 +70,7 @@ function MyPostRow({ post }: { post: Post }) {
 
           <h2 className="mt-2 truncate text-base font-semibold text-ink">
             <Link
-              href={`/avisos/${post.id}`}
+              href={`/avisos/${post.slug}`}
               className="hover:underline underline-offset-4"
             >
               {post.titulo}
@@ -105,7 +105,7 @@ function MyPostRow({ post }: { post: Post }) {
       </div>
 
       <div className="mt-4 border-t border-line pt-4">
-        <PostActions id={post.id} status={post.estado} />
+        <PostActions id={post.id} slug={post.slug} status={post.estado} />
       </div>
     </li>
   );

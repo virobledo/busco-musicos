@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 
 import { ArrowLeft } from "lucide-react";
@@ -7,6 +7,7 @@ import { ArrowLeft } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { PostForm } from "@/features/posts/components/post-form";
 import { getPost } from "@/features/posts/queries";
+import { isUuid } from "@/features/posts/schemas";
 import { requireUser } from "@/features/auth/queries";
 
 type Props = {
@@ -26,11 +27,12 @@ export default async function EditPostPage({ params }: Props) {
   // 404 both when it doesn't exist and when it belongs to someone else: we
   // don't reveal the difference. The UPDATE is blocked by RLS anyway.
   if (!post || post.user_id !== user.id) notFound();
+  if (isUuid(id)) permanentRedirect(`/avisos/${post.slug}/editar`);
 
   return (
     <Container className="py-8 sm:py-12">
       <Link
-        href={`/avisos/${post.id}`}
+        href={`/avisos/${post.slug}`}
         className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-soft transition-colors hover:text-ink"
       >
         <ArrowLeft aria-hidden="true" className="size-4" />

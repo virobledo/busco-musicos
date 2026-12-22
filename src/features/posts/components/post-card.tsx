@@ -41,7 +41,7 @@ export function PostCard({ post }: { post: PostListItem }) {
   return (
     <article className="group h-full">
       <Link
-        href={`/avisos/${post.id}`}
+        href={`/avisos/${post.slug}`}
         className={cn(
           "flex h-full flex-col overflow-hidden rounded-xl border border-line bg-card",
           "shadow-card transition-[box-shadow,transform,border-color] duration-200",

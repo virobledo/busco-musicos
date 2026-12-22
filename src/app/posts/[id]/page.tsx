@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 
 import {
@@ -27,6 +27,7 @@ import { ShareButton } from "@/features/posts/components/share-button";
 import { SocialLinks } from "@/features/posts/components/social-links";
 import { formatLocation } from "@/features/posts/location";
 import { getPost } from "@/features/posts/queries";
+import { isUuid } from "@/features/posts/schemas";
 import { getCurrentUser } from "@/features/auth/queries";
 import { formatDate, truncate } from "@/lib/utils";
 import type { Post } from "@/features/posts/types";
@@ -112,6 +113,7 @@ export default async function PostPage({ params, searchParams }: Props) {
 
   // RLS already returns `null` for someone else's paused or closed posts.
   if (!post) notFound();
+  if (isUuid(id)) permanentRedirect(`/avisos/${post.slug}`);
 
   const isMine = user?.id === post.user_id;
   const justPublished = query.publicado === "1";
@@ -213,7 +215,7 @@ export default async function PostPage({ params, searchParams }: Props) {
             {isMine ? (
               <div className="mt-8 flex flex-wrap gap-3 border-t border-line pt-8">
                 <Link
-                  href={`/avisos/${post.id}/editar`}
+                  href={`/avisos/${post.slug}/editar`}
                   className={buttonStyles({ variant: "outline" })}
                 >
                   <SquarePen aria-hidden="true" className="size-4" />

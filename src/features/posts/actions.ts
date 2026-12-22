@@ -28,10 +28,11 @@ import { requireUser } from "../auth/queries";
  * Spanish URLs: with rewrites, `revalidatePath` needs the destination path
  * (see `next.config.ts`).
  */
-function revalidatePosts(id?: string) {
+function revalidatePosts() {
   revalidatePath("/");
   revalidatePath("/my-posts");
-  if (id) revalidatePath(`/posts/${id}`);
+  // Every detail page: the action only knows the id, the URL holds the slug.
+  revalidatePath("/posts/[id]", "page");
 }
 
 /**
@@ -75,7 +76,7 @@ export async function createPost(
   const { data, error } = await supabase
     .from("avisos")
     .insert({ ...parsed.data, user_id: user.id })
-    .select("id")
+    .select("slug")
     .single();
 
   if (error || !data) {
@@ -87,8 +88,8 @@ export async function createPost(
     };
   }
 
-  revalidatePosts(data.id);
-  redirect(`/avisos/${data.id}?publicado=1`);
+  revalidatePosts();
+  redirect(`/avisos/${data.slug}?publicado=1`);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -129,7 +130,7 @@ export async function updatePost(
   // Read the previous image so it can be cleaned up if it changed.
   const { data: previous } = await supabase
     .from("avisos")
-    .select("imagen_url")
+    .select("imagen_url, slug")
     .eq("id", id)
     .eq("user_id", user.id)
     .maybeSingle();
@@ -160,8 +161,8 @@ export async function updatePost(
     await deleteImageIfOwned(previous.imagen_url);
   }
 
-  revalidatePosts(id);
-  redirect(`/avisos/${id}?actualizado=1`);
+  revalidatePosts();
+  redirect(`/avisos/${previous.slug}?actualizado=1`);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -194,7 +195,7 @@ export async function changePostStatus(
     return { error: "Ese aviso no existe o no es tuyo." };
   }
 
-  revalidatePosts(id);
+  revalidatePosts();
   return { ok: true };
 }
 
@@ -263,6 +264,6 @@ export async function deletePost(id: string): Promise<SimpleActionState> {
 
   await deleteImageIfOwned(previous.imagen_url);
 
-  revalidatePosts(id);
+  revalidatePosts();
   return { ok: true };
 }
