@@ -7,7 +7,7 @@ export function SiteFooter() {
     <footer className="mt-20 border-t border-line bg-card">
       <Container className="flex flex-col items-center justify-between gap-4 py-10 sm:flex-row">
         <p className="text-sm text-ink-soft">
-          Busco Músicos · clasificados para armar banda.
+          Busco Músicos · clasificados para encontrar músicos y bandas.
         </p>
         <nav className="flex items-center gap-6 text-sm">
           <Link href="/" className="text-ink-soft transition-colors hover:text-ink">

@@ -16,7 +16,7 @@ const inter = Inter({
 export const metadata: Metadata = {
   metadataBase: new URL(env.NEXT_PUBLIC_SITE_URL),
   title: {
-    default: "Busco Músicos · clasificados para armar banda",
+    default: "Busco Músicos · clasificados para encontrar músicos y bandas",
     template: "%s · Busco Músicos",
   },
   description:
