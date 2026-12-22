@@ -14,6 +14,13 @@ export type PostFormState = {
   errors?: Record<string, string>;
   /** What the person had typed, so it isn't lost. */
   values?: PostFormValues;
+  /**
+   * Bumped on every failed submit. The form keys its fields on it so they
+   * remount with the repopulated `defaultValue`s: React 19 resets the form
+   * after an action, and a `<select>` would otherwise fall back to its first
+   * option.
+   */
+  attempt?: number;
 };
 
 export const initialPostFormState: PostFormState = {};

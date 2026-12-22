@@ -47,12 +47,16 @@ async function deleteImageIfOwned(url: string | null) {
   await supabase.storage.from(IMAGE_BUCKET).remove([path]);
 }
 
+function nextAttempt(prevState: PostFormState) {
+  return (prevState.attempt ?? 0) + 1;
+}
+
 /* -------------------------------------------------------------------------- */
 /* Create                                                                     */
 /* -------------------------------------------------------------------------- */
 
 export async function createPost(
-  _prevState: PostFormState,
+  prevState: PostFormState,
   formData: FormData,
 ): Promise<PostFormState> {
   const user = await requireUser("/avisos/nuevo");
@@ -63,6 +67,7 @@ export async function createPost(
     return {
       errors: errorsByField(parsed.error),
       values: valuesFromFormData(formData),
+      attempt: nextAttempt(prevState),
     };
   }
 
@@ -74,11 +79,11 @@ export async function createPost(
     .single();
 
   if (error || !data) {
+    console.error("createPost", error);
     return {
-      error:
-        error?.message ??
-        "No pudimos publicar el aviso. Probá de nuevo en un momento.",
+      error: "No pudimos publicar el aviso. Probá de nuevo en un momento.",
       values: valuesFromFormData(formData),
+      attempt: nextAttempt(prevState),
     };
   }
 
@@ -97,13 +102,16 @@ export async function createPost(
  */
 export async function updatePost(
   id: string,
-  _prevState: PostFormState,
+  prevState: PostFormState,
   formData: FormData,
 ): Promise<PostFormState> {
   const user = await requireUser(`/avisos/${id}/editar`);
 
   if (!isUuid(id)) {
-    return { error: "El aviso que querés editar no existe." };
+    return {
+      error: "El aviso que querés editar no existe.",
+      attempt: nextAttempt(prevState),
+    };
   }
 
   const parsed = postSchema.safeParse(postFromFormData(formData));
@@ -112,6 +120,7 @@ export async function updatePost(
     return {
       errors: errorsByField(parsed.error),
       values: valuesFromFormData(formData),
+      attempt: nextAttempt(prevState),
     };
   }
 
@@ -126,7 +135,10 @@ export async function updatePost(
     .maybeSingle();
 
   if (!previous) {
-    return { error: "Ese aviso no existe o no es tuyo." };
+    return {
+      error: "Ese aviso no existe o no es tuyo.",
+      attempt: nextAttempt(prevState),
+    };
   }
 
   const { error } = await supabase
@@ -136,9 +148,11 @@ export async function updatePost(
     .eq("user_id", user.id);
 
   if (error) {
+    console.error("updatePost", error);
     return {
-      error: error.message,
+      error: "No pudimos guardar los cambios. Probá de nuevo en un momento.",
       values: valuesFromFormData(formData),
+      attempt: nextAttempt(prevState),
     };
   }
 
@@ -172,7 +186,8 @@ export async function changePostStatus(
     .eq("user_id", user.id);
 
   if (error) {
-    return { error: error.message };
+    console.error("changePostStatus", error);
+    return { error: "No pudimos actualizar el aviso. Probá de nuevo en un momento." };
   }
 
   if (count === 0) {
@@ -242,7 +257,8 @@ export async function deletePost(id: string): Promise<SimpleActionState> {
     .eq("user_id", user.id);
 
   if (error) {
-    return { error: error.message };
+    console.error("deletePost", error);
+    return { error: "No pudimos eliminar el aviso. Probá de nuevo en un momento." };
   }
 
   await deleteImageIfOwned(previous.imagen_url);

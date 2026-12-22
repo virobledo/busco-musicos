@@ -18,17 +18,29 @@ type Props = {
   /** Already-saved URL, when editing a post. */
   defaultValue?: string | null;
   error?: string;
+  /** Lets the form block submitting while a file is still uploading. */
+  onUploadingChange?: (uploading: boolean) => void;
 };
 
 /**
  * Cover upload. The file goes straight from the browser to Storage and the
  * form only keeps the URL, in a hidden input named `imagen_url`.
  */
-export function ImageUpload({ userId, defaultValue, error }: Props) {
+export function ImageUpload({
+  userId,
+  defaultValue,
+  error,
+  onUploadingChange,
+}: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [url, setUrl] = useState(defaultValue ?? "");
   const [uploading, setUploading] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
+
+  function setUploadingState(value: boolean) {
+    setUploading(value);
+    onUploadingChange?.(value);
+  }
 
   /**
    * URLs uploaded during this form session. Only these get deleted when
@@ -57,7 +69,7 @@ export function ImageUpload({ userId, defaultValue, error }: Props) {
     }
 
     setLocalError(null);
-    setUploading(true);
+    setUploadingState(true);
 
     try {
       const previous = url;
@@ -70,7 +82,7 @@ export function ImageUpload({ userId, defaultValue, error }: Props) {
         e instanceof Error ? e.message : "No pudimos subir la imagen.",
       );
     } finally {
-      setUploading(false);
+      setUploadingState(false);
     }
   }
 

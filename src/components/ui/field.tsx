@@ -1,4 +1,9 @@
-import type { ComponentProps, ReactNode } from "react";
+import {
+  cloneElement,
+  isValidElement,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -40,6 +45,19 @@ export function Field({
   className,
   children,
 }: FieldProps) {
+  // Point the control at the visible message so screen readers announce it.
+  const describedBy = error
+    ? `${htmlFor}-error`
+    : hint
+      ? `${htmlFor}-hint`
+      : undefined;
+  const control =
+    describedBy && isValidElement<{ "aria-describedby"?: string }>(children)
+      ? cloneElement(children, {
+          "aria-describedby": children.props["aria-describedby"] ?? describedBy,
+        })
+      : children;
+
   return (
     <div className={cn("space-y-2", className)}>
       <div className="flex items-baseline justify-between gap-3">
@@ -54,7 +72,7 @@ export function Field({
         ) : null}
       </div>
 
-      {children}
+      {control}
 
       {error ? (
         <p

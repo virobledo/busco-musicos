@@ -12,7 +12,7 @@ with normalizada as (
     lower(translate(ubicacion, 'áéíóúÁÉÍÓÚ', 'aeiouAEIOU')) as u
   from public.avisos
   where ubicacion not in (
-    'CABA', 'GBA Norte', 'GBA Oeste', 'GBA Sur',
+    'CABA', 'GBA Norte', 'GBA Oeste', 'GBA Sur', 'Buenos Aires',
     'Catamarca', 'Chaco', 'Chubut', 'Córdoba', 'Corrientes', 'Entre Ríos',
     'Formosa', 'Jujuy', 'La Pampa', 'La Rioja', 'Mendoza', 'Misiones',
     'Neuquén', 'Río Negro', 'Salta', 'San Juan', 'San Luis', 'Santa Cruz',
@@ -28,6 +28,7 @@ mapeo as (
       when u ~ '(zona|gba) ?oeste'                     then 'GBA Oeste'
       when u ~ '(zona|gba) ?sur'                       then 'GBA Sur'
       when u ~ '(caba|capital federal|ciudad de buenos aires)' then 'CABA'
+      when u ~ '(buenos aires|bs\.? ?as|provincia de bs)' then 'Buenos Aires'
       when u like '%santiago del estero%'              then 'Santiago del Estero'
       when u like '%tierra del fuego%'                 then 'Tierra del Fuego'
       when u like '%entre rios%'                       then 'Entre Ríos'

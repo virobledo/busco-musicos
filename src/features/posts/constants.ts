@@ -131,7 +131,7 @@ export const MUSIC_GENRES = [
 export const LOCATION_GROUPS = [
   {
     label: "Buenos Aires",
-    options: ["CABA", "GBA Norte", "GBA Oeste", "GBA Sur"],
+    options: ["CABA", "GBA Norte", "GBA Oeste", "GBA Sur", "Buenos Aires"],
   },
   {
     label: "Provincias",
