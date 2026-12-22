@@ -132,7 +132,7 @@ export function PostFilters({ values, shown, total }: Props) {
         </div>
 
         <Select
-          key={values.instrument ?? ""}
+          key={`instrumento-${values.instrument ?? ""}`}
           name="instrumento"
           defaultValue={values.instrument ?? ""}
           aria-label="Filtrar por instrumento"
@@ -154,7 +154,7 @@ export function PostFilters({ values, shown, total }: Props) {
         </Select>
 
         <Select
-          key={values.genre ?? ""}
+          key={`genero-${values.genre ?? ""}`}
           name="genero"
           defaultValue={values.genre ?? ""}
           aria-label="Filtrar por género musical"
@@ -175,7 +175,7 @@ export function PostFilters({ values, shown, total }: Props) {
         </Select>
 
         <Select
-          key={values.location ?? ""}
+          key={`ubicacion-${values.location ?? ""}`}
           name="ubicacion"
           defaultValue={values.location ?? ""}
           aria-label="Filtrar por ubicación"
