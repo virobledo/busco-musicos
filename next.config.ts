@@ -49,6 +49,7 @@ function supabaseImagePattern() {
 const ROUTES: { url: string; route: string }[] = [
   { url: "/avisos/nuevo", route: "/posts/new" },
   { url: "/avisos/:id/editar", route: "/posts/:id/edit" },
+  { url: "/avisos/:id/imagen", route: "/posts/:id/share-image" },
   { url: "/avisos/:id", route: "/posts/:id" },
   { url: "/mis-avisos", route: "/my-posts" },
   { url: "/registro", route: "/signup" },

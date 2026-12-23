@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import type { Metadata } from "next";
 
 import { SearchX } from "lucide-react";
 
@@ -9,6 +10,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { PostCard } from "@/features/posts/components/post-card";
 import { PostFilters } from "@/features/posts/components/post-filters";
 import { listPosts } from "@/features/posts/queries";
+import { POST_TYPES } from "@/features/posts/constants";
 import {
   filtersFromSearchParams,
   type RawSearchParams,
@@ -17,6 +19,37 @@ import {
 type Props = {
   searchParams: Promise<RawSearchParams>;
 };
+
+/**
+ * Type and location filters are indexable landing pages ("Busco músico en
+ * Córdoba"), so they keep their own canonical. Instrument, genre and free
+ * text would multiply into endless near-duplicates: they're dropped from the
+ * canonical, and free-text searches aren't indexed at all.
+ */
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const filters = filtersFromSearchParams(await searchParams);
+
+  const canonicalParams = new URLSearchParams();
+  if (filters.type) canonicalParams.set("tipo", filters.type);
+  if (filters.location) canonicalParams.set("ubicacion", filters.location);
+  const query = canonicalParams.toString();
+
+  const typeLabel = POST_TYPES.find(
+    (type) => type.value === filters.type,
+  )?.label;
+  const landing = [
+    typeLabel ?? (filters.location ? "Avisos de músicos" : null),
+    filters.location ? `en ${filters.location}` : null,
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  return {
+    ...(landing ? { title: landing } : {}),
+    alternates: { canonical: query ? `/?${query}` : "/" },
+    ...(filters.q ? { robots: { index: false, follow: true } } : {}),
+  };
+}
 
 function Hero() {
   return (

@@ -1,3 +1,4 @@
+import { createSupabasePublicClient } from "@/lib/supabase/public";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 import { POSTS_PER_PAGE } from "./constants";
@@ -111,4 +112,49 @@ export async function listMyPosts(userId: string): Promise<Post[]> {
   }
 
   return data ?? [];
+}
+
+/* -------------------------------------------------------------------------- */
+/* SEO (anonymous, cacheable)                                                 */
+/* -------------------------------------------------------------------------- */
+
+/** Active posts for `sitemap.xml`, newest first. */
+export async function listSitemapPosts(): Promise<
+  Pick<Post, "slug" | "updated_at">[]
+> {
+  const supabase = createSupabasePublicClient();
+
+  const { data, error } = await supabase
+    .from("avisos")
+    .select("slug, updated_at")
+    .eq("estado", "activo")
+    .order("updated_at", { ascending: false })
+    .limit(5000);
+
+  if (error) {
+    throw new Error(`No pudimos armar el sitemap: ${error.message}`);
+  }
+
+  return data ?? [];
+}
+
+/** What the share image of an active post needs, or `null`. */
+export async function getPostForShareImage(
+  slug: string,
+): Promise<Pick<
+  Post,
+  "titulo" | "tipo" | "instrumento" | "ubicacion" | "ciudad_barrio"
+> | null> {
+  if (!isSlug(slug)) return null;
+
+  const supabase = createSupabasePublicClient();
+
+  const { data } = await supabase
+    .from("avisos")
+    .select("titulo, tipo, instrumento, ubicacion, ciudad_barrio")
+    .eq("slug", slug)
+    .eq("estado", "activo")
+    .maybeSingle();
+
+  return data;
 }

@@ -29,6 +29,7 @@ import { formatLocation } from "@/features/posts/location";
 import { getPost } from "@/features/posts/queries";
 import { isUuid } from "@/features/posts/schemas";
 import { getCurrentUser } from "@/features/auth/queries";
+import { env } from "@/lib/env";
 import { formatDate, truncate } from "@/lib/utils";
 import type { Post } from "@/features/posts/types";
 
@@ -42,13 +43,37 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   if (!post) return { title: "Aviso no encontrado" };
 
+  const url = `/avisos/${post.slug}`;
+  const lead = `${post.tipo === "busco_musico" ? "Buscan" : "Se ofrece"} ${post.instrumento} en ${formatLocation(post)}.`;
+  const description = truncate(`${lead} ${post.descripcion}`, 155);
+  const images = [
+    post.imagen_url
+      ? { url: post.imagen_url, alt: post.titulo }
+      : { url: `${url}/imagen`, width: 1200, height: 630, alt: post.titulo },
+  ];
+
   return {
     title: post.titulo,
-    description: truncate(post.descripcion, 155),
+    description,
+    alternates: { canonical: url },
+    // A page-level `openGraph` replaces the layout's whole object, so the
+    // site-wide fields are repeated here.
     openGraph: {
+      type: "article",
+      locale: "es_AR",
+      siteName: "Busco Músicos",
+      url,
       title: post.titulo,
-      description: truncate(post.descripcion, 155),
-      images: post.imagen_url ? [{ url: post.imagen_url }] : undefined,
+      description,
+      publishedTime: post.created_at,
+      modifiedTime: post.updated_at,
+      images,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: post.titulo,
+      description,
+      images,
     },
   };
 }
@@ -119,8 +144,31 @@ export default async function PostPage({ params, searchParams }: Props) {
   const justPublished = query.publicado === "1";
   const justUpdated = query.actualizado === "1";
 
+  // Structured data for search engines. `<` is escaped so a title can't
+  // close the <script> tag (XSS).
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: post.titulo,
+    description: truncate(post.descripcion, 300),
+    datePublished: post.created_at,
+    dateModified: post.updated_at,
+    url: `${env.NEXT_PUBLIC_SITE_URL}/avisos/${post.slug}`,
+    image: post.imagen_url ?? `${env.NEXT_PUBLIC_SITE_URL}/avisos/${post.slug}/imagen`,
+    about: post.instrumento,
+    genre: post.genero_musical,
+    contentLocation: { "@type": "Place", name: formatLocation(post) },
+    publisher: { "@type": "Organization", name: "Busco Músicos" },
+  };
+
   return (
     <Container className="py-8 sm:py-12">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
       <div className="flex items-center justify-between gap-4">
         <Link
           href="/"

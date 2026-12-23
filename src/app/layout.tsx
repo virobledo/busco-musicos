@@ -26,6 +26,9 @@ export const metadata: Metadata = {
     locale: "es_AR",
     siteName: "Busco Músicos",
   },
+  twitter: {
+    card: "summary_large_image",
+  },
 };
 
 export const viewport: Viewport = {

@@ -101,7 +101,7 @@ Sumar un dominio (p. ej. mensajería) = crear `src/features/messages/` con esos
 archivos, sin tocar `posts/`. El plan de tablas/RLS para eso ya está esbozado en
 `supabase/README.md`.
 
-### Tres clientes de Supabase, uno por contexto
+### Clientes de Supabase, uno por contexto
 
 `src/lib/supabase/` — **nunca** compartir instancias entre requests:
 
@@ -110,6 +110,7 @@ archivos, sin tocar `posts/`. El plan de tablas/RLS para eso ya está esbozado e
 | `server.ts`     | Server Components, Server Actions, Route Handlers | `createSupabaseServerClient()` es async (lee `cookies()`); una instancia por request |
 | `client.ts`     | Client Components                             | Solo se usa para subir imágenes a Storage                     |
 | `middleware.ts` | `src/proxy.ts`                                | `updateSession()`: refresca el token y reescribe las cookies   |
+| `public.ts`     | `sitemap.ts`, imágenes OG                     | Anónimo y sin cookies: la ruta se puede cachear. Solo ve lo público (RLS) |
 
 Siempre `auth.getUser()`, nunca `getSession()`: `getUser()` valida el token contra
 el servidor de Auth en vez de confiar en la cookie.

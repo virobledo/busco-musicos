@@ -19,6 +19,8 @@ export default function Error({
 
   return (
     <Container className="flex min-h-[calc(100dvh-16rem)] flex-col items-center justify-center py-16 text-center">
+      {/* Client component: it can't export `metadata`, React 19 hoists this to <head>. */}
+      <title>Algo salió mal · Busco Músicos</title>
       <p className="text-sm font-medium text-danger">Algo salió mal</p>
       <h1 className="mt-3 text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
         No pudimos cargar esta página
