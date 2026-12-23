@@ -147,7 +147,13 @@ export default async function PostPage({ params, searchParams }: Props) {
         <Alert tone="info" className="mt-6">
           Este aviso está <strong>{post.estado}</strong>, así que solo lo ves
           vos. Podés reactivarlo desde{" "}
-          <Link href="/mis-avisos">Mis avisos</Link>.
+          <Link
+            href="/mis-avisos"
+            className="font-medium text-ink underline underline-offset-4 hover:text-busco"
+          >
+            Mis avisos
+          </Link>
+          .
         </Alert>
       ) : null}
 

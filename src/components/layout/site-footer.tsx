@@ -1,6 +1,22 @@
 import Link from "next/link";
+import { Suspense } from "react";
 
 import { Container } from "@/components/layout/container";
+import { getCurrentUser } from "@/features/auth/queries";
+
+const LINK_CLASS = "text-ink-soft transition-colors hover:text-ink";
+
+/** Reads the session per request; Suspense keeps it from blocking the page. */
+async function MyPostsLink() {
+  const user = await getCurrentUser();
+  if (!user) return null;
+
+  return (
+    <Link href="/mis-avisos" className={LINK_CLASS}>
+      Mis avisos
+    </Link>
+  );
+}
 
 export function SiteFooter() {
   return (
@@ -10,21 +26,15 @@ export function SiteFooter() {
           Busco Músicos · clasificados para encontrar músicos y bandas.
         </p>
         <nav className="flex items-center gap-6 text-sm">
-          <Link href="/" className="text-ink-soft transition-colors hover:text-ink">
+          <Link href="/" className={LINK_CLASS}>
             Avisos
           </Link>
-          <Link
-            href="/avisos/nuevo"
-            className="text-ink-soft transition-colors hover:text-ink"
-          >
+          <Link href="/avisos/nuevo" className={LINK_CLASS}>
             Publicar
           </Link>
-          <Link
-            href="/mis-avisos"
-            className="text-ink-soft transition-colors hover:text-ink"
-          >
-            Mis avisos
-          </Link>
+          <Suspense fallback={null}>
+            <MyPostsLink />
+          </Suspense>
         </nav>
       </Container>
     </footer>

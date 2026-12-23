@@ -224,7 +224,7 @@ export function PostFilters({ values, shown, total }: Props) {
           <noscript>
             <button
               type="submit"
-              className="rounded-xl bg-ink px-4 py-2 text-sm font-medium text-white"
+              className="rounded-xl bg-ink px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-ink/90"
             >
               Aplicar
             </button>

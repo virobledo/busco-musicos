@@ -22,8 +22,10 @@ const VARIANTS: Record<ButtonVariant, string> = {
   primary: "bg-busco text-white shadow-card hover:bg-busco/90",
   ofrezco: "bg-ofrezco text-white shadow-card hover:bg-ofrezco/90",
   neutral: "bg-ink text-white shadow-card hover:bg-ink/90",
-  outline: "border border-line bg-card text-ink hover:bg-surface",
-  ghost: "text-ink-soft hover:bg-surface hover:text-ink",
+  // `hover:bg-surface` was invisible: surface is #fafafa on a #fff card, and
+  // the same color as the header behind ghost buttons.
+  outline: "border border-line bg-card text-ink hover:border-ink/20 hover:bg-ink/5",
+  ghost: "text-ink-soft hover:bg-ink/5 hover:text-ink",
   danger: "border border-line bg-card text-danger hover:bg-danger-soft",
 };
 
